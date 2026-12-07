@@ -11,6 +11,7 @@ import net.minecraftforge.network.PacketDistributor;
 import org.ywzj.midi.YwzjMidi;
 import org.ywzj.midi.api.custom.IInstrumentDataManager;
 import org.ywzj.midi.api.custom.IInstrumentModelManager;
+import org.ywzj.midi.api.custom.IStructureModelManager;
 import org.ywzj.midi.network.Channel;
 import org.ywzj.midi.network.CommonAssetsPayload;
 import org.ywzj.midi.network.SliceReassembler;
@@ -22,11 +23,13 @@ public class CommonAssetsManager {
     public static CommonAssetsManager INSTANCE;
     private final InstrumentModelManager instrumentModelManager = new InstrumentModelManager();
     private final InstrumentDataManager instrumentDataManager = new InstrumentDataManager();
+    private final StructureModelManager structureModelManager = new StructureModelManager();
 
     @SubscribeEvent
     public static void onReload(AddReloadListenerEvent event) {
         CommonAssetsManager manager = new CommonAssetsManager();
         event.addListener(manager.instrumentModelManager);
+        event.addListener(manager.structureModelManager);
         event.addListener(manager.instrumentDataManager);
         event.addListener((barrier, resourceManager, preparationProfiler,
                            reloadProfiler, backgroundExecutor, gameExecutor) -> {
@@ -42,6 +45,7 @@ public class CommonAssetsManager {
 
     public void reload(ResourceManager resourceManager) {
         instrumentModelManager.apply(instrumentModelManager.prepare(resourceManager, null), null, null);
+        structureModelManager.apply(structureModelManager.prepare(resourceManager, null), null, null);
         instrumentDataManager.apply(instrumentDataManager.prepare(resourceManager, null), null, null);
     }
 
@@ -55,7 +59,8 @@ public class CommonAssetsManager {
         if (INSTANCE != null) {
             FriendlyByteBuf buf = new CommonAssetsPayload(
                     INSTANCE.instrumentModelManager.getCache(),
-                    INSTANCE.instrumentDataManager.getCache()).encode();
+                    INSTANCE.instrumentDataManager.getCache(),
+                    INSTANCE.structureModelManager.getCache()).encode();
             ServerSlicedPacket[] packets;
             try {
                 // 先整体压缩，再分包。
@@ -79,6 +84,7 @@ public class CommonAssetsManager {
         try {
             CommonAssetsPayload payload = CommonAssetsPayload.decode(buf);
             InstrumentModelManager.fromNetwork(payload.instrumentModels());
+            StructureModelManager.fromNetwork(payload.structureModels());
             InstrumentDataManager.fromNetwork(payload.instrumentData());
         } catch (Exception exception) {
             YwzjMidi.LOGGER.error("Failed to read common assets from network", exception);
@@ -91,6 +97,14 @@ public class CommonAssetsManager {
 
     public static IInstrumentDataManager instrumentDataManager() {
         return INSTANCE != null ? INSTANCE.instrumentDataManager : InstrumentDataManager.ClientCache.INSTANCE;
+    }
+
+    public static IStructureModelManager structureModelManager(boolean clientSide) {
+        return !clientSide && INSTANCE != null ? INSTANCE.structureModelManager : StructureModelManager.ClientCache.INSTANCE;
+    }
+
+    public static IInstrumentDataManager instrumentDataManager(boolean clientSide) {
+        return !clientSide && INSTANCE != null ? INSTANCE.instrumentDataManager : InstrumentDataManager.ClientCache.INSTANCE;
     }
 
 }

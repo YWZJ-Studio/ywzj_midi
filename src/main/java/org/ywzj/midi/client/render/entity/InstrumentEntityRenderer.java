@@ -12,8 +12,10 @@ import com.maydaymemory.mae.control.runner.PlayingState;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.entity.EntityRenderDispatcher;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.texture.OverlayTexture;
@@ -23,6 +25,7 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import org.joml.Vector3f;
 import org.ywzj.midi.all.AllInstruments;
+import org.ywzj.midi.client.render.util.OBBRenderer;
 import org.ywzj.midi.client.resource.BaseInstrumentDisplay;
 import org.ywzj.midi.client.resource.ClientAssetsManager;
 import org.ywzj.midi.entity.InstrumentEntity;
@@ -50,6 +53,7 @@ public class InstrumentEntityRenderer extends EntityRenderer<InstrumentEntity> {
     @Override
     public void render(InstrumentEntity entity, float pEntityYaw, float pPartialTick,
                        PoseStack pPoseStack, MultiBufferSource bufferSource, int pPackedLight) {
+        renderHitbox(entity, pPoseStack, bufferSource);
         ResourceLocation displayId = entity.getDisplayId();
         if (displayId == null) {
             return;
@@ -83,6 +87,15 @@ public class InstrumentEntityRenderer extends EntityRenderer<InstrumentEntity> {
             model.applyPose(model.getBindPose());
         }
         pPoseStack.popPose();
+    }
+
+    private static void renderHitbox(InstrumentEntity entity, PoseStack poseStack, MultiBufferSource bufferSource) {
+        EntityRenderDispatcher dispatcher = Minecraft.getInstance().getEntityRenderDispatcher();
+        if (!dispatcher.shouldRenderHitBoxes()) {
+            return;
+        }
+        OBBRenderer.INSTANCE.render(entity.position(), entity.getOBBs(), poseStack,
+                bufferSource.getBuffer(RenderType.lines()), 0.0F, 1.0F, 0.0F, 1.0F);
     }
 
     private SwitchableAnimationState getAnimationState(InstrumentEntity entity, BaseInstrumentDisplay display) {

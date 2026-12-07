@@ -13,7 +13,8 @@ import java.util.zip.GZIPOutputStream;
 
 /** 通用乐器数据先整体压缩，再切片传输。 */
 public record CommonAssetsPayload(Map<ResourceLocation, String> instrumentModels,
-                                  Map<ResourceLocation, String> instrumentData) {
+                                  Map<ResourceLocation, String> instrumentData,
+                                  Map<ResourceLocation, String> structureModels) {
 
     /** 返回的缓冲区归调用方所有，切片后必须释放。 */
     public FriendlyByteBuf encode() {
@@ -21,6 +22,7 @@ public record CommonAssetsPayload(Map<ResourceLocation, String> instrumentModels
         try {
             data.writeMap(instrumentModels, FriendlyByteBuf::writeResourceLocation, FriendlyByteBuf::writeUtf);
             data.writeMap(instrumentData, FriendlyByteBuf::writeResourceLocation, FriendlyByteBuf::writeUtf);
+            data.writeMap(structureModels, FriendlyByteBuf::writeResourceLocation, FriendlyByteBuf::writeUtf);
             try (ByteArrayOutputStream output = new ByteArrayOutputStream();
                  GZIPOutputStream gzip = new GZIPOutputStream(output)) {
                 data.getBytes(data.readerIndex(), gzip, data.readableBytes());
@@ -43,7 +45,8 @@ public record CommonAssetsPayload(Map<ResourceLocation, String> instrumentModels
             try {
                 var models = data.readMap(FriendlyByteBuf::readResourceLocation, FriendlyByteBuf::readUtf);
                 var instruments = data.readMap(FriendlyByteBuf::readResourceLocation, FriendlyByteBuf::readUtf);
-                return new CommonAssetsPayload(models, instruments);
+                var structures = data.readMap(FriendlyByteBuf::readResourceLocation, FriendlyByteBuf::readUtf);
+                return new CommonAssetsPayload(models, instruments, structures);
             } finally {
                 data.release();
             }
