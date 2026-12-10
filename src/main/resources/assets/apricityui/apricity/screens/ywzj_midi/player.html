@@ -1,0 +1,41 @@
+<!doctype html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <meta name="aui-preload" content="true">
+    <meta name="aui-font-mode" content="web">
+    <meta name="aui-viewport" content="mode=browser,width=1120">
+    <link rel="stylesheet" href="concert.css">
+</head>
+<body class="player">
+    <header class="topbar">
+        <div class="wordmark"><span class="mark" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><translation>tab.ywzj_midi</translation></div>
+        <h1 id="page-title"></h1>
+        <button id="close"><translation>gui.done</translation></button>
+    </header>
+    <main class="workspace split">
+        <section class="browser">
+            <div class="section-head"><h2><translation>ui.ywzj_midi.library</translation></h2><span id="library-count" class="counter"></span></div>
+            <div id="library" class="scroll-list"></div>
+            <p id="empty-library" class="hint hidden"><translation>info.ywzj_midi.suggestion_music</translation></p>
+            <div class="browser-foot actions">
+                <button id="local" class="primary"><translation>ui.ywzj_midi.play_local_music</translation></button>
+                <button id="round"><translation>ui.ywzj_midi.play_round</translation></button>
+            </div>
+        </section>
+        <section class="record-deck">
+            <div class="sleeve"><texture class="record" src="ywzj_midi:textures/ui/record.png" blur="true" /></div>
+            <div class="network-form">
+                <h2><translation>ui.ywzj_midi.net_music</translation></h2>
+                <label for="url"><translation>ui.ywzj_midi.music_url</translation></label>
+                <input id="url" type="text" maxlength="256" placeholder="https://…/music.mp3">
+                <label for="name"><translation>ui.ywzj_midi.music_name</translation></label>
+                <input id="name" type="text" maxlength="256">
+                <button id="network"><translation>ui.ywzj_midi.play_net_music</translation></button>
+                <p id="status" class="hint"></p>
+                <p id="now-playing" class="readout"></p>
+            </div>
+        </section>
+    </main>
+</body>
+</html>

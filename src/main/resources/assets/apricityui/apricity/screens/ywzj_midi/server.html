@@ -1,0 +1,30 @@
+<!doctype html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <meta name="aui-preload" content="true">
+    <meta name="aui-font-mode" content="web">
+    <meta name="aui-viewport" content="mode=browser,width=1120">
+    <link rel="stylesheet" href="concert.css">
+</head>
+<body class="server">
+    <header class="topbar">
+        <div class="wordmark"><span class="mark" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><translation>tab.ywzj_midi</translation></div>
+        <h1 id="page-title"></h1>
+        <button id="close"><translation>gui.done</translation></button>
+    </header>
+    <main class="workspace">
+        <section class="arrangement">
+            <div class="section-head"><h2><translation>ui.ywzj_midi.playlist</translation></h2><button id="add"><translation>ui.ywzj_midi.add_piece</translation></button></div>
+            <div class="table-head"><span class="track-index">#</span><span><translation>ui.ywzj_midi.midi_file</translation></span><span><translation>ui.ywzj_midi.config_file</translation></span></div>
+            <div id="playlist"></div>
+        </section>
+        <div class="transport">
+            <button id="play" class="primary"><translation>ui.ywzj_midi.server_play</translation></button>
+            <button id="stop"><translation>ui.ywzj_midi.server_stop</translation></button>
+            <button id="loop"><translation>ui.ywzj_midi.server_loop</translation></button>
+            <p id="status" class="hint"></p>
+        </div>
+    </main>
+</body>
+</html>

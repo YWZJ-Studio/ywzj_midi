@@ -16,20 +16,20 @@ import java.util.UUID;
 
 public class BrassScreen extends PlaySustainScreen {
 
-    public BrassScreen(Instrument instrument, Vec3 pos, Component titleIn, String keyStart, String keyEnd) {
-        super(instrument, pos, titleIn, keyStart, keyEnd);
+    public BrassScreen(Instrument instrument, Vec3 pos, Component titleIn) {
+        super(instrument, pos, titleIn);
     }
 
     @Override
-    protected void playNoteSwitch(String notation) {
+    protected void playKey(String notation) {
         if (notes.containsKey(notation)) {
             NotePlayer.stopNote(notes.remove(notation), getMinecraft().player);
             clearPublishedPose();
         } else {
             UUID uuid = UUID.randomUUID();
             int note = MidiUtils.notationToNote(notation);
-            NotePlayer.playNote(uuid, Minecraft.getInstance().player.position(), instrument, variantSelectButton.getValue(), note, (int) velocitySlider.value, 0, getMinecraft().player);
-            var ctx = new MidiPoseScriptContext(note, (int) velocitySlider.value, instrument.getInstrumentId());
+            NotePlayer.playNote(uuid, Minecraft.getInstance().player.position(), instrument, variantId, note, velocity, 0, getMinecraft().player);
+            var ctx = new MidiPoseScriptContext(note, velocity, instrument.getInstrumentId());
             PoseManager.PlayPose pose = MidiScriptPoseProvider.getInstance().computePlayPose(instrument, ctx);
             if (pose != null) {
                 if (instrument.getInstrumentId().equals(YwzjMidi.modLocation("trombone"))) {

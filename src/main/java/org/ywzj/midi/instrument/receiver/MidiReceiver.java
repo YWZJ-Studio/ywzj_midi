@@ -74,14 +74,15 @@ public abstract class MidiReceiver implements Receiver {
     }
 
     public void playNote(int variantId, int note, int velocity, int delay) {
-        if (playedKeys.containsKey(note)) {
-            UUID uuid = playedKeys.get(note);
-            NotePlayer.stopNote(uuid, player);
-            playedKeys.remove(note);
-        }
+        playMappedNote(variantId, note, note, velocity, delay);
+    }
+
+    protected void playMappedNote(int variantId, int key, int sampleNote, int velocity, int delay) {
+        UUID previous = playedKeys.remove(key);
+        if (previous != null) NotePlayer.stopNote(previous, player);
         UUID uuid = UUID.randomUUID();
-        NotePlayer.playNote(uuid, portable ? player.position() : pos, instrument, variantId, note, velocity, delay, player);
-        playedKeys.put(note, uuid);
+        NotePlayer.playNote(uuid, portable ? player.position() : pos, instrument, variantId, sampleNote, velocity, delay, player);
+        playedKeys.put(key, uuid);
     }
 
     public void stopNote(int note) {
@@ -157,9 +158,15 @@ public abstract class MidiReceiver implements Receiver {
 
     public abstract void send(MidiMessage message, long timeStamp, int delay);
 
-    public void stopAllKeys() {
+    public void releaseSoundingNotes() {
         playedKeys.values().forEach(noteUuid -> NotePlayer.stopNote(noteUuid, player));
         playedKeys.clear();
+        inPedalKeys.forEach(noteUuid -> NotePlayer.stopNote(noteUuid, player));
+        inPedalKeys.clear();
+    }
+
+    public void stopAllKeys() {
+        releaseSoundingNotes();
         variantId = 0;
     }
 

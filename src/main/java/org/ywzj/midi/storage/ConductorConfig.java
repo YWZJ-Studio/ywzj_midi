@@ -1,6 +1,5 @@
 package org.ywzj.midi.storage;
 
-import com.google.common.reflect.TypeToken;
 import com.google.gson.Gson;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraftforge.fml.loading.FMLPaths;
@@ -40,28 +39,14 @@ public class ConductorConfig {
     }
 
     public static MidConfig get(String name) {
-        Path path = FMLPaths.CONFIGDIR.get().resolve("limitless_concert").resolve("conductor_config");
-        File f = path.toFile();
-        if (f.isDirectory()) {
-            File[] flist = f.listFiles();
-            if (flist != null) {
-                for (File file : flist) {
-                    if (file.getAbsolutePath().endsWith(name + ".cc")) {
-                        try {
-                            FileReader reader = new FileReader(file.getAbsolutePath());
-                            java.lang.reflect.Type type = new TypeToken<MidConfig>(){}.getType();
-                            MidConfig midConfig = gson.fromJson(reader, type);
-                            if (midConfig != null) {
-                                return midConfig;
-                            }
-                        } catch (Exception exception) {
-                            exception.printStackTrace();
-                        }
-                    }
-                }
-            }
+        File file = FMLPaths.CONFIGDIR.get().resolve("limitless_concert").resolve("conductor_config").resolve(name + ".cc").toFile();
+        if (!file.isFile()) return null;
+        try (FileReader reader = new FileReader(file)) {
+            return gson.fromJson(reader, MidConfig.class);
+        } catch (IOException | com.google.gson.JsonParseException exception) {
+            exception.printStackTrace();
+            return null;
         }
-        return null;
     }
 
     public static List<Path> getConfigs() {
@@ -84,7 +69,6 @@ public class ConductorConfig {
     public static class MidConfig {
 
         private List<ChannelUnit> channelUnits;
-        private List<String> channelFilter;
 
         public List<ChannelUnit> getChannelUnits() {
             return channelUnits;
@@ -94,14 +78,6 @@ public class ConductorConfig {
             this.channelUnits = channelUnits;
         }
 
-        public List<String> getChannelFilter() {
-            return channelFilter;
-        }
-
-        public void setChannelFilter(List<String> channelFilter) {
-            this.channelFilter = channelFilter;
-        }
-
     }
 
     public static class ChannelUnit {
@@ -109,11 +85,23 @@ public class ConductorConfig {
         private String instrumentId;
         private int vol;
         private List<String> playerNames;
+        private boolean ignoredByConductor;
+        private boolean muted;
 
-        public ChannelUnit(String instrumentId, int vol, List<String> playerNames) {
+        public ChannelUnit(String instrumentId, int vol, List<String> playerNames, boolean ignoredByConductor, boolean muted) {
             this.instrumentId = instrumentId;
             this.vol = vol;
             this.playerNames = playerNames;
+            this.ignoredByConductor = ignoredByConductor;
+            this.muted = muted;
+        }
+
+        public boolean isIgnoredByConductor() {
+            return ignoredByConductor;
+        }
+
+        public boolean isMuted() {
+            return muted;
         }
 
         public String getInstrumentId() {

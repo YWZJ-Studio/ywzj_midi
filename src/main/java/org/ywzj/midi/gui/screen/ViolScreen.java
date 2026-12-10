@@ -18,8 +18,8 @@ public class ViolScreen extends PlaySustainScreen {
     private boolean bowLoop = false;
     private boolean pauseBow = false;
 
-    public ViolScreen(Instrument instrument, Vec3 pos, Component titleIn, String keyStart, String keyEnd) {
-        super(instrument, pos, titleIn, keyStart, keyEnd);
+    public ViolScreen(Instrument instrument, Vec3 pos, Component titleIn) {
+        super(instrument, pos, titleIn);
         poseContext.setInstrumentId(instrument.getInstrumentId());
     }
 
@@ -41,7 +41,7 @@ public class ViolScreen extends PlaySustainScreen {
         }).start();
     }
 
-    protected void playNoteSwitch(String notation) {
+    protected void playKey(String notation) {
         if (notes.containsKey(notation)) {
             NotePlayer.stopNote(notes.remove(notation), getMinecraft().player);
             if (notes.isEmpty()) {
@@ -49,9 +49,8 @@ public class ViolScreen extends PlaySustainScreen {
             }
         } else {
             UUID uuid = UUID.randomUUID();
-            int variantId = variantSelectButton.getValue();
             int note = MidiUtils.notationToNote(notation);
-            NotePlayer.playNote(uuid, Minecraft.getInstance().player.position(), instrument, variantId, note, (int) velocitySlider.value, 0, getMinecraft().player);
+            NotePlayer.playNote(uuid, Minecraft.getInstance().player.position(), instrument, variantId, note, velocity, 0, getMinecraft().player);
             if (instrument.getVariant(variantId).isLoop()) {
                 poseContext.setInt("variantId", 0);
                 startBowLoop();

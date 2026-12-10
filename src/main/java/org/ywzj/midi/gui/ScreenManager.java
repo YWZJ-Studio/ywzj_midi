@@ -18,17 +18,14 @@ import org.ywzj.midi.gui.waterfall.WaterfallPlayer;
 import org.ywzj.midi.instrument.Instrument;
 import org.ywzj.midi.util.ComponentUtils;
 import org.ywzj.midi.util.MathUtils;
-import org.ywzj.midi.util.MidiUtils;
 
 import java.util.HashMap;
 import java.util.UUID;
 
-import static org.ywzj.midi.entity.FakePlayerEntity.DEFAULT_NAME;
-
 @OnlyIn(Dist.CLIENT)
 public class ScreenManager {
 
-    private static final ConductorScreen CONDUCTOR_SCREEN = new ConductorScreen(ComponentUtils.literal("指挥"));
+    private static final ConductorScreen CONDUCTOR_SCREEN = new ConductorScreen(ComponentUtils.translatable("ui.ywzj_midi.conductor"));
     private static final HashMap<String, MidiInstrumentScreen> instrumentScreens = new HashMap<>();
     private static final HashMap<UUID, MidiInstrumentScreen> entityInstrumentScreens = new HashMap<>();
     private static final HashMap<UUID, ServerMidiScreen> fakePlayerConductorScreens = new HashMap<>();
@@ -40,7 +37,7 @@ public class ScreenManager {
     public static void openPianoScreen(BlockPos pos, Instrument instrument, PianoBlockEntity pianoBlockEntity) {
         if (!checkDistance(pos, 3)) return;
         if (pianoBlockEntity.clavichordScreen == null) {
-            pianoBlockEntity.clavichordScreen = new ClavichordScreen(instrument, pos, ComponentUtils.literal("钢琴"), "c4", "b6");
+            pianoBlockEntity.clavichordScreen = new ClavichordScreen(instrument, pos, ComponentUtils.translatable("ui.ywzj_midi.piano"));
         }
         openMidiInstrumentScreen(pianoBlockEntity.clavichordScreen);
     }
@@ -97,39 +94,18 @@ public class ScreenManager {
             return null;
         }
 
-        int lowNote = MidiUtils.notationToNote(instrument.getKeyStart());
-        String kbStart, kbEnd;
-        if (lowNote >= 48) {
-            kbStart = "c4"; kbEnd = "b6";
-        } else if (lowNote >= 36) {
-            kbStart = "c3"; kbEnd = "b5";
-        } else if (lowNote >= 24) {
-            kbStart = "c2"; kbEnd = "b4";
-        } else if (lowNote >= 12) {
-            kbStart = "c1"; kbEnd = "b3";
-        } else {
-            kbStart = "c0"; kbEnd = "b2";
-        }
-        int highNote = MidiUtils.notationToNote(instrument.getKeyEnd());
-        int kbStartNote = MidiUtils.notationToNote(kbStart);
-        if (highNote < kbStartNote || lowNote > MidiUtils.notationToNote(kbEnd)) {
-            int anchoredStart = Math.max(12, lowNote - Math.floorMod(lowNote, 12));
-            kbStart = MidiUtils.noteToNotation(anchoredStart);
-            kbEnd = MidiUtils.noteToNotation(anchoredStart + 23);
-        }
-
-        var displayName = ComponentUtils.literal(instrument.getName());
+        var displayName = instrument.getData().getName();
         return switch (family) {
             case KEYBOARD, PERCUSSION ->
-                new ClavichordScreen(instrument, blockPos, displayName, kbStart, kbEnd);
+                new ClavichordScreen(instrument, blockPos, displayName);
             case STRING ->
-                new ViolScreen(instrument, pos, displayName, kbStart, kbEnd);
+                new ViolScreen(instrument, pos, displayName);
             case WOODWIND ->
-                new WoodwindScreen(instrument, pos, displayName, kbStart, kbEnd);
+                new WoodwindScreen(instrument, pos, displayName);
             case BRASS ->
-                new BrassScreen(instrument, pos, displayName, kbStart, kbEnd);
+                new BrassScreen(instrument, pos, displayName);
             case PLUCKED ->
-                new PluckedScreen(instrument, pos, displayName, kbStart, kbEnd);
+                new PluckedScreen(instrument, pos, displayName);
             default -> null;
         };
     }
@@ -158,18 +134,18 @@ public class ScreenManager {
     }
 
     public static void openFakePlayerScreen(FakePlayerEntity fakePlayerEntity) {
-        FakePlayerScreen fakePlayerScreen = new FakePlayerScreen(ComponentUtils.literal(DEFAULT_NAME), fakePlayerEntity);
+        FakePlayerScreen fakePlayerScreen = new FakePlayerScreen(ComponentUtils.translatable("ui.ywzj_midi.musician_title"), fakePlayerEntity);
         Minecraft.getInstance().tell(() -> Minecraft.getInstance().setScreen(fakePlayerScreen));
     }
 
     public static void openFakePlayerConductorScreen(FakePlayerEntity fakePlayerEntity) {
         ServerMidiScreen serverMidiScreen = fakePlayerConductorScreens.computeIfAbsent(
-                fakePlayerEntity.getUUID(), k -> new ServerMidiScreen(ComponentUtils.literal("指挥"), fakePlayerEntity));
+                fakePlayerEntity.getUUID(), k -> new ServerMidiScreen(ComponentUtils.translatable("ui.ywzj_midi.server_conductor"), fakePlayerEntity));
         Minecraft.getInstance().tell(() -> Minecraft.getInstance().setScreen(serverMidiScreen));
     }
 
     public static void openWaterfallScreen(WaterfallPlayer waterfallPlayer, Screen parent) {
-        WaterfallScreen waterfallScreen = new WaterfallScreen(waterfallPlayer, parent, ComponentUtils.literal("瀑布"));
+        WaterfallScreen waterfallScreen = new WaterfallScreen(waterfallPlayer, parent, ComponentUtils.translatable("ui.ywzj_midi.waterfall"));
         Minecraft.getInstance().tell(() -> Minecraft.getInstance().setScreen(waterfallScreen));
     }
 

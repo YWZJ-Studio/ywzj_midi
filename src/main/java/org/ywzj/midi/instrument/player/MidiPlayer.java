@@ -7,6 +7,7 @@ import org.ywzj.midi.custom.instrument.KeyboardInstrumentData;
 import org.ywzj.midi.entity.InstrumentEntity;
 import org.ywzj.midi.instrument.Instrument;
 import org.ywzj.midi.instrument.receiver.MidiReceiver;
+import org.ywzj.midi.pose.action.ConductorPose;
 import org.ywzj.midi.util.ComponentUtils;
 
 import javax.sound.midi.*;
@@ -14,8 +15,6 @@ import java.io.File;
 import java.nio.charset.StandardCharsets;
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
-import java.util.concurrent.locks.Lock;
-import java.util.concurrent.locks.ReentrantLock;
 
 public abstract class MidiPlayer {
 
@@ -24,13 +23,13 @@ public abstract class MidiPlayer {
     protected final HashMap<Long, Integer> bpmChanges = new HashMap<>();
     protected final HashMap<Long, Double> msPerTickChanges = new HashMap<>();
     protected final List<MidiEvent> allEvents = new ArrayList<>();
-    protected boolean isPlaying = false;
+    protected volatile boolean isPlaying = false;
     protected int bpm = 0;
     protected double msPerTick = 0;
     protected long lastTick = 0;
     protected int step = 0;
     protected final ConcurrentHashMap<Channel, HashMap<Integer, Integer>> channelPlayingNotes = new ConcurrentHashMap<>();
-    protected final Lock playLock = new ReentrantLock();
+    private volatile Thread playbackThread;
 
     public MidiPlayer(Player operator) {
         this.operator = operator;
@@ -74,23 +73,18 @@ public abstract class MidiPlayer {
         }
     }
 
-    public void play(int delaySeconds) {
-        if (allEvents.size() == 0) {
-            return;
-        }
-        new Thread(() -> {
-            if (!playLock.tryLock()) {
-                endCallback();
-                return;
-            }
-            isPlaying = true;
-            countDown(delaySeconds);
+    public synchronized void play(int delaySeconds) {
+        if (allEvents.isEmpty() || playbackThread != null) return;
+        // 先发布播放状态，确保点击播放后即可停止，包括指挥倒计时期间。
+        isPlaying = true;
+        playbackThread = new Thread(() -> {
             try {
+                countDown(delaySeconds);
                 channelPlayingNotes.clear();
                 msPerTick = 0;
                 lastTick = 0;
                 step = 0;
-                while (step < allEvents.size()) {
+                while (isPlaying && step < allEvents.size()) {
                     MidiEvent event = allEvents.get(step);
                     tickWait(event);
                     if (!isPlaying || (operator.level().isClientSide && !operator.isAlive())) {
@@ -106,20 +100,51 @@ public abstract class MidiPlayer {
             } catch (Exception exception) {
                 exception.printStackTrace();
             } finally {
-                isPlaying = false;
                 channels.forEach(Channel::reset);
+                synchronized (this) {
+                    isPlaying = false;
+                    playbackThread = null;
+                }
                 endCallback();
-                playLock.unlock();
             }
-        }).start();
+        }, "Concert MIDI playback");
+        playbackThread.start();
+    }
+
+    public boolean isPlaybackActive() {
+        return playbackThread != null;
     }
 
     public abstract void handleStep();
 
     public abstract void endCallback();
 
+    protected void updateConductorPose(ConductorPose pose) {
+        int activeParts = 0;
+        int maxVelocity = 0;
+        LivingEntity lead = null;
+        // 仅在选择指挥目标时过滤，重新启用声部时仍能读取正在持续的音符。
+        for (var entry : channelPlayingNotes.entrySet()) {
+            Channel channel = entry.getKey();
+            if (channel.isIgnoredByConductor() || entry.getValue().isEmpty()) continue;
+            activeParts++;
+            int velocity = Collections.max(entry.getValue().values());
+            if (velocity > maxVelocity) {
+                maxVelocity = velocity;
+                lead = channel.getReceivers().values().stream().findFirst().map(MidiReceiver::getPlayer).orElse(null);
+            }
+        }
+        pose.pause(activeParts < 2);
+        pose.setLookAtPlayer(activeParts >= 2 && lead != pose.player ? lead : null);
+        if (activeParts >= 2) {
+            pose.setVelocity(maxVelocity);
+            pose.setBpm(bpm);
+            if (!pose.loop) pose.loop();
+        }
+    }
+
     private void countDown(int seconds) {
-        for (int i = seconds; i > 0; i--) {
+        for (int i = seconds; isPlaying && i > 0; i--) {
             operator.sendSystemMessage(ComponentUtils.literal(i + ""));
             try {
                 Thread.sleep(1000);
@@ -140,8 +165,9 @@ public abstract class MidiPlayer {
         }
     }
 
-    public void stopPlay() {
+    public synchronized void stopPlay() {
         isPlaying = false;
+        if (playbackThread != null) playbackThread.interrupt();
     }
 
     public boolean isPlaying() {
@@ -157,7 +183,9 @@ public abstract class MidiPlayer {
         public String instrumentName;
         public int channelId;
         private Instrument instrument;
-        private float volume;
+        private volatile float volume;
+        private volatile boolean ignoredByConductor;
+        private volatile boolean muted;
         private int index = 0;
         private final Track track;
         private final ConcurrentHashMap<UUID, MidiReceiver> receivers = new ConcurrentHashMap<>();
@@ -211,6 +239,24 @@ public abstract class MidiPlayer {
             this.volume = volume;
         }
 
+        public boolean isIgnoredByConductor() {
+            return ignoredByConductor;
+        }
+
+        public void setIgnoredByConductor(boolean ignored) {
+            this.ignoredByConductor = ignored;
+        }
+
+        public boolean isMuted() {
+            return muted;
+        }
+
+        public synchronized void setMuted(boolean muted) {
+            if (this.muted == muted) return;
+            this.muted = muted;
+            if (muted) receivers.values().forEach(MidiReceiver::releaseSoundingNotes);
+        }
+
         public void registerReceiver(LivingEntity player) {
             if (instrument == null) {
                 return;
@@ -262,13 +308,13 @@ public abstract class MidiPlayer {
             if (index == track.size()) {
                 return;
             }
-            while (track.get(index).getTick() <= tick) {
+            while (index < track.size() && track.get(index).getTick() <= tick) {
                 MidiMessage message = track.get(index).getMessage();
                 if (message instanceof ShortMessage shortMessage) {
                     if (shortMessage.getCommand() == ShortMessage.NOTE_ON) {
                         try {
                             ShortMessage volShortMessage = (ShortMessage) shortMessage.clone();
-                            volShortMessage.setMessage(shortMessage.getStatus(), shortMessage.getChannel(), shortMessage.getData1(), (int) (shortMessage.getData2() * volume));
+                            volShortMessage.setMessage(shortMessage.getCommand(), shortMessage.getChannel(), shortMessage.getData1(), (int) (shortMessage.getData2() * volume));
                             message = volShortMessage;
                             if (shortMessage.getData2() > 0) {
                                 notesAndVelocity.put(shortMessage.getData1(), shortMessage.getData2());
@@ -284,10 +330,6 @@ public abstract class MidiPlayer {
                 }
                 sendAll(message, tick);
                 index += 1;
-                if (index == track.size()) {
-                    channelPlayingNotes.put(this, notesAndVelocity);
-                    return;
-                }
             }
             if (notesAndVelocity.size() > 0) {
                 channelPlayingNotes.put(this, notesAndVelocity);
@@ -296,7 +338,9 @@ public abstract class MidiPlayer {
             }
         }
 
-        public void sendAll(MidiMessage message, long tick) {
+        public synchronized void sendAll(MidiMessage message, long tick) {
+            // 静音期间继续同步踏板、音色和松键事件，恢复后从下一次按键发声。
+            if (muted && message instanceof ShortMessage note && note.getCommand() == ShortMessage.NOTE_ON && note.getData2() > 0) return;
             receivers.values().forEach(receiver -> {
                 if (receiver.useLoop()) {
                     receiver.send(message, tick, 0);
@@ -306,7 +350,7 @@ public abstract class MidiPlayer {
             });
         }
 
-        public void set(long tick) {
+        public synchronized void set(long tick) {
             receivers.values().forEach(MidiReceiver::stopAllKeys);
             index = 0;
             while (index < track.size() && track.get(index).getTick() <= tick) {
@@ -320,7 +364,7 @@ public abstract class MidiPlayer {
             }
         }
 
-        public void reset() {
+        public synchronized void reset() {
             index = 0;
             receivers.values().forEach(MidiReceiver::stopPose);
             receivers.values().forEach(MidiReceiver::stopAllKeys);

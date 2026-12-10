@@ -34,7 +34,7 @@ public class SpeakerBlock extends HorizontalBlock implements EntityBlock {
             BlockEntity be = world.getBlockEntity(pos);
             if (be instanceof SpeakerBlockEntity speakerBlockEntity) {
                 if (speakerBlockEntity.musicPlayerScreen == null) {
-                    speakerBlockEntity.musicPlayerScreen = new MusicPlayerScreen(new Vec3(pos.getX(), pos.getY(), pos.getZ()), ComponentUtils.literal("播放器"), speakerBlockEntity.getClientPlayerInstance());
+                    speakerBlockEntity.musicPlayerScreen = new MusicPlayerScreen(new Vec3(pos.getX(), pos.getY(), pos.getZ()), ComponentUtils.translatable("ui.ywzj_midi.player_title"), speakerBlockEntity.getClientPlayerInstance());
                 }
                 ScreenManager.openSpeakerScreen(pos, speakerBlockEntity.musicPlayerScreen);
             }

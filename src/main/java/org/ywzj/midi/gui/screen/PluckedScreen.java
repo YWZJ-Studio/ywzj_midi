@@ -12,18 +12,16 @@ import org.ywzj.midi.util.MidiUtils;
 
 import java.util.UUID;
 
-public class PluckedScreen extends PlayLegatoScreen {
+public class PluckedScreen extends PlayKeyScreen {
 
-    public PluckedScreen(Instrument instrument, Vec3 pos, Component titleIn, String keyStart, String keyEnd) {
-        super(instrument, pos, titleIn, keyStart, keyEnd);
+    public PluckedScreen(Instrument instrument, Vec3 pos, Component titleIn) {
+        super(instrument, pos, titleIn);
     }
 
     @Override
-    protected void playNoteOnce(String notation) {
+    protected void playKey(String notation) {
         UUID uuid = UUID.randomUUID();
         int note = MidiUtils.notationToNote(notation);
-        int velocity = (int) velocitySlider.value;
-        int variantId = variantSelectButton.getValue();
         NotePlayer.playNote(uuid, Minecraft.getInstance().player.position(), instrument,
                 variantId, note, velocity, 0, Minecraft.getInstance().player);
 
@@ -34,14 +32,7 @@ public class PluckedScreen extends PlayLegatoScreen {
             publishPose(pose);
         }
 
-        delayActiveKeyPool.submit(() -> {
-            try {
-                Thread.sleep(1000);
-            } catch (InterruptedException exception) {
-                Thread.currentThread().interrupt();
-            }
-            NotePlayer.stopNote(uuid, Minecraft.getInstance().player);
-        });
+        releaseAfter(1000, () -> NotePlayer.stopNote(uuid, getMinecraft().player));
     }
 
 }

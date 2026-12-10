@@ -1,0 +1,67 @@
+<!doctype html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <meta name="aui-preload" content="true">
+    <meta name="aui-font-mode" content="web">
+    <meta name="aui-viewport" content="mode=browser,width=1120">
+    <link rel="stylesheet" href="concert.css">
+</head>
+<body class="instrument">
+    <header class="topbar">
+        <div class="wordmark"><span class="mark" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><translation>tab.ywzj_midi</translation></div>
+        <h1 id="page-title"></h1>
+        <button id="close"><translation>gui.done</translation></button>
+    </header>
+    <main class="workspace">
+        <section class="stage">
+            <texture class="room" src="ywzj_midi:textures/ui/studio.png" blur="true" />
+            <aside class="rack">
+                <div class="control-group">
+                    <label for="device"><translation>ui.ywzj_midi.midi_device</translation></label>
+                    <select id="device"></select>
+                    <button id="connect"><translation>ui.ywzj_midi.open_midi_device</translation></button>
+                </div>
+                <div class="control-group">
+                    <label for="variant"><translation>ui.ywzj_midi.variant</translation></label>
+                    <select id="variant"></select>
+                </div>
+                <div id="tuning" class="control-group hidden">
+                    <div class="meter-label"><label for="pitch"><translation>ui.ywzj_midi.note</translation></label><span id="pitch-value" class="readout"></span></div>
+                    <div class="horizontal-fader"><input id="pitch" type="range" min="0" max="127" step="1"></div>
+                </div>
+            </aside>
+            <div class="showcase" id="showcase">
+                <div class="ground-shadow"></div>
+            </div>
+            <aside class="rack">
+                <div class="control-group">
+                    <label for="midi"><translation>ui.ywzj_midi.midi_file</translation></label>
+                    <select id="midi"></select>
+                    <p id="no-midi" class="hint hidden"><translation>info.ywzj_midi.suggestion_mid</translation></p>
+                    <div class="meter-label"><label for="progress"><translation>ui.ywzj_midi.progress</translation></label><span id="progress-value" class="readout"></span></div>
+                    <div class="horizontal-fader"><input id="progress" type="range" min="0" max="100" step="1"></div>
+                    <div class="actions"><button id="play" class="primary"><translation>ui.ywzj_midi.to_play</translation></button>
+                    <button id="waterfall"><translation>ui.ywzj_midi.waterfall</translation></button></div>
+                </div>
+                <div id="dynamics" class="control-group hidden">
+                    <div class="meter-label"><label for="velocity"><translation>ui.ywzj_midi.play_velocity</translation></label><span id="velocity-value" class="readout"></span></div>
+                    <div class="horizontal-fader"><input id="velocity" type="range" min="0" max="127" step="1"></div>
+                </div>
+            </aside>
+        </section>
+        <section id="performance" class="keybed hidden">
+            <div class="keybar">
+                <h2><translation>ui.ywzj_midi.keyboard</translation></h2>
+                <label for="keyboard-start"><translation>ui.ywzj_midi.keyboard_range</translation></label>
+                <div class="horizontal-fader compass-fader">
+                    <input id="keyboard-start" type="range" step="1">
+                </div>
+                <span id="compass" class="readout"></span>
+                <button id="pedal" class="hidden"><translation>ui.ywzj_midi.pedal_off</translation></button>
+            </div>
+            <div id="keyboard"></div>
+        </section>
+    </main>
+</body>
+</html>

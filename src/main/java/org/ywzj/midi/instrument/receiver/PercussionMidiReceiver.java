@@ -46,15 +46,10 @@ public class PercussionMidiReceiver extends MidiReceiver {
                 publishStrikeFrames(note, velocity);
                 if (percussionMode == 2) {
                     // 镲固定使用 c1 音色。
-                    UUID uuid = UUID.randomUUID();
-                    playNote(MidiUtils.notationToNote("c1"), velocity, delay);
-                    playedKeys.put(note, uuid);
+                    playMappedNote(0, note, MidiUtils.notationToNote("c1"), velocity, delay);
                 } else if (percussionMode == 1) {
                     // 大鼓按力度选择采样音符。
-                    UUID uuid = UUID.randomUUID();
-                    NotePlayer.playNote(uuid, portable ? player.position() : pos, instrument,
-                            variantId, toBassDrumNote(velocity), velocity, delay, player);
-                    playedKeys.put(note, uuid);
+                    playMappedNote(variantId, note, toBassDrumNote(velocity), velocity, delay);
                 } else {
                     playNote(note, velocity, delay);
                 }

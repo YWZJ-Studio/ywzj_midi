@@ -1,307 +1,329 @@
 package org.ywzj.midi.gui.screen;
 
-import com.mojang.blaze3d.platform.InputConstants;
+import com.sighs.apricityui.event.KeyEvent;
+import com.sighs.apricityui.event.MouseEvent;
+import com.sighs.apricityui.init.Element;
+import com.sighs.apricityui.render.GeometryQueryScope;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.TamableAnimal;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.phys.AABB;
 import org.ywzj.midi.all.AllInstruments;
 import org.ywzj.midi.entity.FakePlayerEntity;
 import org.ywzj.midi.gui.ScreenManager;
-import org.ywzj.midi.gui.widget.*;
 import org.ywzj.midi.instrument.Instrument;
 import org.ywzj.midi.instrument.player.ConductorMidiPlayer;
 import org.ywzj.midi.instrument.player.MidiPlayer;
 import org.ywzj.midi.storage.ConductorConfig;
 import org.ywzj.midi.storage.MidiFiles;
-import org.ywzj.midi.util.ComponentUtils;
 
 import java.nio.file.Path;
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
-import java.util.stream.Collectors;
+import java.util.*;
+import java.util.function.BooleanSupplier;
+import java.util.function.Consumer;
+import java.util.function.IntConsumer;
 
-public class ConductorScreen extends Screen {
+public class ConductorScreen extends ConcertScreen {
+    private final List<Part> parts = new ArrayList<>();
+    private List<Instrument> instruments;
+    private List<LivingEntity> players;
+    private Path selectedMidi;
+    private Path openedMidi;
+    private int selectedPart;
+    private ConductorMidiPlayer player;
+    public volatile boolean needConductor = true;
 
-    private boolean firstRender = true;
-    private Player conductor;
-    private final static List<SelectionList.Selection<Instrument>> INSTRUMENT_SELECTIONS = new ArrayList<>();
-    private ConductorMidiPlayer conductorMidiPlayer;
-    protected List<SelectionList.Selection<Path>> midSelections = new ArrayList<>();
-    protected SelectionListButton<Path> midSelectButton;
-    private Path openedMid;
-    private CommonButton playButton;
-    public ValueSlider progressBar;
-    private CommonButton conductorButton;
-    private CommonButton waterfallButton;
-    public boolean needConductor = true;
-    public SelectionsButton<String> channelFilterButton;
-    private final List<CommonButton> instrumentNameButtons = new ArrayList<>();
-    private final List<SelectionListButton<Instrument>> instrumentSelectButtons = new ArrayList<>();
-    private final List<SelectionsButton<LivingEntity>> playersSelectButtons = new ArrayList<>();
-    public final List<ValueSlider> volumeSliders = new ArrayList<>();
-    public final HashMap<ValueSlider, MidiPlayer.Channel> volumeSliderToChannel = new HashMap<>();
-    private int pageNo = 1;
-    private int pageSize = 8;
+    private static class Part {
+        final MidiPlayer.Channel channel;
+        final Set<UUID> players = new LinkedHashSet<>();
+        Instrument instrument;
+        int volume = 127;
 
-    public ConductorScreen(Component titleIn) {
-        super(titleIn);
+        Part(MidiPlayer.Channel channel) {
+            this.channel = channel;
+        }
+    }
+
+    public ConductorScreen(Component title) {
+        super("conductor", title);
     }
 
     @Override
-    protected void init() {
-        INSTRUMENT_SELECTIONS.clear();
-        AllInstruments.getInstruments().stream()
-                .filter(instrument -> !"aa775".equals(instrument.getName()))
-                .forEach(instrument -> INSTRUMENT_SELECTIONS.add(new SelectionList.Selection<>(instrument, instrument.getName())));
-        INSTRUMENT_SELECTIONS.add(new SelectionList.Selection<>(null, "NA"));
-        List<SelectionList.Selection<LivingEntity>> players = new ArrayList<>();
-        List<Path> midPaths = MidiFiles.getMids();
-        conductor = Minecraft.getInstance().player;
-        conductor.level().getEntities(conductor,
-                new AABB(conductor.getX()-32.0D, conductor.getY()-32.0D, conductor.getZ()-32.0D, conductor.getX()+32.0D, conductor.getY()+32.0D, conductor.getZ()+32.0D))
-                .stream()
-                .filter(entity -> entity instanceof Player || entity instanceof FakePlayerEntity || entity instanceof TamableAnimal)
-                .forEach(player -> players.add(new SelectionList.Selection(player, player.getName().getString())));
-        players.add(new SelectionList.Selection<>(conductor, conductor.getName().getString()));
-        midSelections.clear();
-        midPaths.forEach(midPath -> midSelections.add(new SelectionList.Selection<>(midPath, midPath.getFileName().toString())));
-        if (firstRender) {
-            firstRender = false;
-            conductorMidiPlayer = new ConductorMidiPlayer(this);
-            midSelectButton = new SelectionListButton<>(width/2 + 130, height/2 - 80, -1, 20, ComponentUtils.translatable("ui.ywzj_midi.select_mid"), midSelections, this, ComponentUtils.translatable("info.ywzj_midi.suggestion_mid"));
-            progressBar = new ValueSlider(width/2 + 130 - 80, height/2 + 10, 160, 20, ComponentUtils.translatable("ui.ywzj_midi.progress").getString(), 0, 100);
-            conductorMidiPlayer.setProgressBar(progressBar);
-            waterfallButton = new CommonButton(width/2 + 130 - 40, height/2 + 100, 60, 20,
-                    ComponentUtils.literal("瀑布"), (button) -> ScreenManager.openWaterfallScreen(conductorMidiPlayer, ConductorScreen.this));
-            conductorButton = new CommonButton(width/2 + 130 - 40, height/2 + 40, 80, 20, ComponentUtils.translatable(needConductor ? "ui.ywzj_midi.conductor_on" : "ui.ywzj_midi.conductor_off"), (button) -> {
-                needConductor = !needConductor;
-                button.setMessage(ComponentUtils.translatable(needConductor ? "ui.ywzj_midi.conductor_on" : "ui.ywzj_midi.conductor_off"));
-            });
-        } else {
-            midSelectButton.updatePos(width/2 + 130, height/2 - 80);
-            midSelectButton.updateSelections(midSelections);
-            progressBar.updatePos(width/2 + 130 - 80, height/2 + 10);
-            waterfallButton.updatePos(width/2 + 130 - 40, height/2 + 100);
-            conductorButton.updatePos(width/2 + 130 - 40, height/2 + 40);
-            updateParts();
-            updateChannelFilterButton();
-        }
-        CommonButton midOpenButton = new CommonButton(width / 2 + 130 - 40, height / 2 - 50, 80, 20, ComponentUtils.translatable("ui.ywzj_midi.open_mid_file"), (button) -> {
-            if (midSelectButton.getValue() == null) {
-                return;
-            }
-            clearParts();
-            if (conductorMidiPlayer.open(midSelectButton.getValue().toFile())) {
-                ConductorConfig.MidConfig midConfig = ConductorConfig.get(midSelectButton.getValue().getFileName().toString());
-                parseParts(players, pageSize, midConfig);
-                parseChannelFilterButton(midConfig);
-                displayPage(1, pageSize);
-                pageNo = 1;
-                openedMid = midSelectButton.getValue();
-            }
+    protected void bind() {
+        if (player == null) player = new ConductorMidiPlayer(this);
+        Player self = minecraft.player;
+        players = new ArrayList<>(self.level().getEntitiesOfClass(LivingEntity.class, self.getBoundingBox().inflate(32),
+                entity -> entity != self && (entity instanceof Player || entity instanceof FakePlayerEntity || entity instanceof TamableAnimal)));
+        players.add(self);
+        instruments = AllInstruments.getInstruments().stream().filter(i -> !"aa775".equals(i.getName())).toList();
+        List<Path> mids = MidiFiles.getMids();
+        if (!mids.contains(selectedMidi)) selectedMidi = null;
+        choices(el("midi"), mids, ConcertScreen::filename, selectedMidi, ui("select_mid"), path -> {
+            selectedMidi = path;
+            updateTransport();
         });
-        String info = conductorMidiPlayer.isPlaying() ? "ui.ywzj_midi.playing" : "ui.ywzj_midi.to_play";
-        playButton = new CommonButton(width/2 + 130 - 40, height/2 - 20, 80, 20, ComponentUtils.translatable(info), (button) -> {
-            if (midSelectButton.getValue() == null || !midSelectButton.getValue().equals(openedMid)) {
-                return;
-            }
-            if (conductorMidiPlayer.isPlaying()) {
-                conductorMidiPlayer.stopPlay();
-                button.setMessage(ComponentUtils.translatable("ui.ywzj_midi.to_play"));
-            } else {
-                List<ConductorMidiPlayer.Channel> channels = conductorMidiPlayer.getChannels();
-                List<ConductorConfig.ChannelUnit> units = new ArrayList<>();
-                for (int index = 0; index < channels.size(); index++) {
-                    channels.get(index).use(instrumentSelectButtons.get(index).getValue());
-                    volumeSliderToChannel.put(volumeSliders.get(index), channels.get(index));
-                    channels.get(index).volume((float) volumeSliders.get(index).value / volumeSliders.get(index).maxValue);
-                    channels.get(index).clearReceiver();
-                    for (LivingEntity player : playersSelectButtons.get(index).getValues()) {
-                        channels.get(index).registerReceiver(player);
+        show("no-midi", mids.isEmpty());
+        Element search = el("receiver-search");
+        search.setAttribute("placeholder", ui("search_players"));
+        search.addEventListener("input", event -> filterReceivers());
+        choices(el("instrument"), instruments, i -> i.getData().getName().getString(), null, "—", instrument -> {
+            if (!parts.isEmpty()) current().instrument = instrument;
+        });
+        click("conduct", () -> {
+            needConductor = !needConductor;
+            updateTransport();
+        });
+        click("open", this::openMidi);
+        click("play", this::togglePlay);
+        click("waterfall", () -> ScreenManager.openWaterfallScreen(player, this));
+        bindProgress(player);
+        renderTracks();
+        updateTransport();
+    }
+
+    private Part current() {
+        return parts.get(selectedPart);
+    }
+
+    private void openMidi() {
+        if (selectedMidi == null || player.isPlaybackActive()) return;
+        parts.clear();
+        openedMidi = null;
+        selectedPart = 0;
+        if (player.open(selectedMidi.toFile())) {
+            openedMidi = selectedMidi;
+            ConductorConfig.MidConfig config = ConductorConfig.get(filename(selectedMidi));
+            for (MidiPlayer.Channel channel : player.getChannels()) {
+                Part part = new Part(channel);
+                if (config != null && config.getChannelUnits() != null && parts.size() < config.getChannelUnits().size()) {
+                    var unit = config.getChannelUnits().get(parts.size());
+                    if (unit != null) {
+                        var id = unit.getInstrumentIdAsResourceLocation();
+                        part.instrument = id == null ? null : AllInstruments.fromId(id);
+                        part.volume = Math.max(0, Math.min(127, unit.getVol()));
+                        channel.setIgnoredByConductor(unit.isIgnoredByConductor());
+                        channel.setMuted(unit.isMuted());
+                        players.stream().filter(p -> unit.getPlayerNames().contains(p.getName().getString()))
+                                .map(LivingEntity::getUUID).forEach(part.players::add);
                     }
-                    var selInstrument = instrumentSelectButtons.get(index).getValue();
-                    units.add(new ConductorConfig.ChannelUnit(selInstrument == null ? null : selInstrument.getInstrumentId().toString(),
-                            volumeSliders.get(index).value,
-                            playersSelectButtons.get(index).getValues().stream()
-                                    .map(player -> player.getName().getString())
-                                    .collect(Collectors.toList()))
-                    );
                 }
-                ConductorConfig.MidConfig midConfig = new ConductorConfig.MidConfig();
-                midConfig.setChannelUnits(units);
-                if (channelFilterButton != null) {
-                    midConfig.setChannelFilter(channelFilterButton.getValues());
-                }
-                ConductorConfig.save(midSelectButton.getValue().getFileName().toString(), midConfig);
-                conductorMidiPlayer.play(5);
-                button.setMessage(ComponentUtils.translatable("ui.ywzj_midi.playing"));
+                if (part.players.isEmpty()) part.players.add(minecraft.player.getUUID());
+                parts.add(part);
+            }
+        }
+        renderTracks();
+        updateTransport();
+    }
+
+    private void renderTracks() {
+        Element list = el("tracks");
+        list.replaceChildren();
+        for (int i = 0; i < parts.size(); i++) {
+            int index = i;
+            Part part = parts.get(i);
+            Element strip = append(list, "div", "channel", "");
+            append(strip, "span", "channel-number", Integer.toString(i + 1));
+            Element readout = append(strip, "span", "level", Integer.toString(part.volume));
+            bindFader(strip, readout, part, index);
+            Element switches = append(strip, "div", "channel-switches", "");
+            bindSwitch(switches, index, "baton", "ignore_part", "include_part",
+                    part.channel::isIgnoredByConductor, part.channel::setIgnoredByConductor);
+            bindSwitch(switches, index, "microphone", "mute_part", "unmute_part",
+                    part.channel::isMuted, part.channel::setMuted);
+            Element name = append(strip, "button", "channel-name", part.channel.instrumentName);
+            name.setAttribute("title", part.channel.instrumentName);
+            name.addEventListener("click", event -> selectPart(index));
+        }
+        el("part-count").setTextContent(Integer.toString(parts.size()));
+        show("tracks", !parts.isEmpty());
+        show("empty-tracks", parts.isEmpty());
+        show("editor", !parts.isEmpty());
+        if (!parts.isEmpty()) renderPart();
+    }
+
+    private void selectPart(int index) {
+        if (selectedPart == index) return;
+        selectedPart = index;
+        renderPart();
+    }
+
+    private void bindSwitch(Element row, int index, String icon, String action, String undo,
+                            BooleanSupplier isPressed, Consumer<Boolean> setPressed) {
+        Element button = append(row, "button", "channel-switch " + icon, "");
+        String partName = parts.get(index).channel.instrumentName + " · ";
+        button.setAttribute("aria-label", partName + ui(action));
+        Element image = append(button, "texture", "switch-icon", "");
+        image.setAttribute("src", "ywzj_midi:textures/ui/" + icon + ".png");
+        image.setAttribute("blur", "true");
+        image.setAttribute("aria-hidden", "true");
+        Element cross = append(button, "texture", "switch-cross", "");
+        cross.setAttribute("src", "ywzj_midi:textures/ui/switch_cross.png");
+        cross.setAttribute("blur", "true");
+        cross.setAttribute("aria-hidden", "true");
+        Runnable refresh = () -> {
+            boolean pressed = isPressed.getAsBoolean();
+            button.setAttribute("aria-pressed", Boolean.toString(pressed));
+            button.setAttribute("title", partName + ui(pressed ? undo : action));
+            cross.getClassList().toggle("hidden", !pressed);
+        };
+        refresh.run();
+        button.addEventListener("click", event -> {
+            selectPart(index);
+            setPressed.accept(!isPressed.getAsBoolean());
+            refresh.run();
+            saveConfig();
+        });
+    }
+
+    private void bindFader(Element strip, Element readout, Part part, int index) {
+        Element fader = append(strip, "div", "fader", "");
+        fader.setAttribute("role", "slider");
+        fader.setAttribute("tabindex", "0");
+        fader.setAttribute("aria-label", part.channel.instrumentName + " · " + ui("volume"));
+        fader.setAttribute("aria-orientation", "vertical");
+        fader.setAttribute("aria-valuemin", "0");
+        fader.setAttribute("aria-valuemax", "127");
+        append(fader, "div", "fader-rail", "");
+        // 长刻线标记实际 MIDI 音量，每四档补一条短刻线。
+        for (int mark = 0; mark <= 128; mark += 4) {
+            int value = Math.min(mark, 127);
+            boolean major = mark % 16 == 0;
+            String top = volumePosition(value);
+            append(fader, "i", major ? "graduation major" : "graduation", "").setAttribute("style", top);
+            if (major) append(fader, "span", "scale-label", Integer.toString(value)).setAttribute("style", top);
+        }
+        Element cap = append(fader, "div", "fader-cap", "");
+        IntConsumer setVolume = value -> {
+            part.volume = Math.max(0, Math.min(127, value));
+            part.channel.volume(part.volume / 127f);
+            String level = Integer.toString(part.volume);
+            readout.setTextContent(level);
+            fader.setAttribute("aria-valuenow", level);
+            cap.setAttribute("style", volumePosition(part.volume));
+        };
+        setVolume.accept(part.volume);
+        // 使用文档坐标计算推子位置，拖出通道后仍由按下时的推子接收移动事件。
+        Consumer<MouseEvent> drag = mouse -> {
+            var bounds = fader.getBoundingClientRect();
+            if (bounds.height > 0) setVolume.accept((int) Math.round(127 * (1 - (mouse.clientY - bounds.y) / bounds.height)));
+        };
+        fader.addEventListener("mousedown", event -> {
+            if (event instanceof MouseEvent mouse && mouse.button == 0) {
+                selectPart(index);
+                drag.accept(mouse);
             }
         });
-        CommonButton prePageButton = new CommonButton(width / 2 + 20, height / 2 + 90, 20, 20, ComponentUtils.literal("<"), (button) -> {
-            if (pageNo - 1 < 1) {
-                return;
-            }
-            pageNo -= 1;
-            displayPage(pageNo, pageSize);
+        fader.addEventListener("mousemove", event -> {
+            if (event instanceof MouseEvent mouse && getLinkedDocument().getPressedElement() == fader) drag.accept(mouse);
         });
-        CommonButton nextPageButton = new CommonButton(width / 2 + 45, height / 2 + 90, 20, 20, ComponentUtils.literal(">"), (button) -> {
-            if (pageNo * pageSize >= conductorMidiPlayer.getChannels().size()) {
-                return;
+        fader.addEventListener("keydown", event -> {
+            if (!(event instanceof KeyEvent key)) return;
+            int value = switch (key.key) {
+                case "ArrowUp", "ArrowRight" -> part.volume + 1;
+                case "ArrowDown", "ArrowLeft" -> part.volume - 1;
+                case "Home" -> 0;
+                case "End" -> 127;
+                default -> -1;
+            };
+            if (value >= 0) {
+                selectPart(index);
+                setVolume.accept(value);
+                key.preventDefault();
             }
-            pageNo += 1;
-            displayPage(pageNo, pageSize);
         });
-        addRenderableWidget(midSelectButton);
-        addRenderableWidget(midOpenButton);
-        addRenderableWidget(playButton);
-        addRenderableWidget(progressBar);
-        addRenderableWidget(waterfallButton);
-        addRenderableWidget(conductorButton);
-        addRenderableWidget(prePageButton);
-        addRenderableWidget(nextPageButton);
     }
 
-    private void parseParts(List<SelectionList.Selection<LivingEntity>> players, int pageSize, ConductorConfig.MidConfig midConfig) {
-        int x = width/2 - 250;
-        int y = height/2 - 120;
-        List<ConductorMidiPlayer.Channel> channels = conductorMidiPlayer.getChannels();
-        for (int index = 0; index < channels.size(); index++) {
-            if (index % pageSize == 0) {
-                x = width/2 - 250;
-                y = height/2 - 120;
+    private static String volumePosition(int value) {
+        return "top:" + (100.0 * (127 - value) / 127) + "%";
+    }
+
+    private void renderPart() {
+        Part part = current();
+        var rows = el("tracks").getChildren();
+        for (int i = 0; i < rows.size(); i++) rows.get(i).getClassList().toggle("selected", i == selectedPart);
+        el("part-name").setTextContent(part.channel.instrumentName);
+        el("instrument").setSelectedIndex(part.instrument == null ? 0 : instruments.indexOf(part.instrument) + 1);
+        Element receivers = el("receivers");
+        receivers.replaceChildren();
+        for (LivingEntity entity : players) {
+            String name = entity.getName().getString();
+            UUID id = entity.getUUID();
+            Element button = append(receivers, "button", "chip", name);
+            button.setAttribute("title", name);
+            button.getClassList().toggle("selected", part.players.contains(id));
+            button.setAttribute("aria-pressed", Boolean.toString(part.players.contains(id)));
+            button.addEventListener("click", event -> {
+                if (!part.players.remove(id)) part.players.add(id);
+                button.getClassList().toggle("selected", part.players.contains(id));
+                button.setAttribute("aria-pressed", Boolean.toString(part.players.contains(id)));
+            });
+        }
+        filterReceivers();
+    }
+
+    private void filterReceivers() {
+        Element list = el("receiver-list");
+        if (list.getTargetScrollTop() != 0) {
+            try (var scope = GeometryQueryScope.open()) {
+                list.setScrollTop(0);
             }
-            ConductorMidiPlayer.Channel channel = channels.get(index);
-            CommonButton instrumentNameButton = new CommonButton(x + 40, y, 80, 20, ComponentUtils.literal(channel.instrumentName), (button) -> {});
-            instrumentNameButton.active = false;
-            instrumentNameButtons.add(instrumentNameButton);
-            SelectionListButton<Instrument> instrumentSelectButton = new SelectionListButton<>(x + 40 + 105, y, 40, 20, ComponentUtils.translatable("ui.ywzj_midi.select_instrument"), INSTRUMENT_SELECTIONS, this, ComponentUtils.EMPTY);
-            instrumentSelectButtons.add(instrumentSelectButton);
-            SelectionsButton<LivingEntity> playerSelectionsButton = new SelectionsButton<>(x + 40 + 85 + 45, y, 40, 20, ComponentUtils.translatable("ui.ywzj_midi.select_players"), players, null, conductor,this);
-            playersSelectButtons.add(playerSelectionsButton);
-            ValueSlider volumeSlider = new ValueSlider(x + 40 + 85 + 45 + 45, y, 50, 20, "Vol", 127, 127);
-            volumeSliders.add(volumeSlider);
-            if (midConfig != null && midConfig.getChannelUnits().size() > index) {
-                ConductorConfig.ChannelUnit unit = midConfig.getChannelUnits().get(index);
-                instrumentSelectButton.setValue(unit.getInstrumentIdAsResourceLocation() == null ? null : AllInstruments.fromId(unit.getInstrumentIdAsResourceLocation()));
-                List<LivingEntity> targetPlayers = players.stream()
-                            .filter(playerSelection -> unit.getPlayerNames().contains(playerSelection.name))
-                            .map(playerSelection -> playerSelection.value)
-                            .collect(Collectors.toList());
-                if (targetPlayers.size() > 0) {
-                    playerSelectionsButton.setValues(targetPlayers);
-                }
-                volumeSlider.updateValue((double) unit.getVol() / 127);
+        }
+        String query = el("receiver-search").getValue().strip().toLowerCase(Locale.ROOT);
+        boolean anyMatch = false;
+        // 搜索复用名单按钮，被筛掉的玩家仍保留在当前声部的分配中。
+        for (Element button : el("receivers").getChildren()) {
+            boolean matches = button.getTextContent().toLowerCase(Locale.ROOT).contains(query);
+            button.getClassList().toggle("hidden", !matches);
+            anyMatch |= matches;
+        }
+        show("no-receivers", !anyMatch);
+    }
+
+    private void saveConfig() {
+        List<ConductorConfig.ChannelUnit> units = new ArrayList<>();
+        for (Part part : parts) {
+            var names = players.stream().filter(p -> part.players.contains(p.getUUID()))
+                    .map(p -> p.getName().getString()).toList();
+            units.add(new ConductorConfig.ChannelUnit(part.instrument == null ? null : part.instrument.getInstrumentId().toString(),
+                    part.volume, names, part.channel.isIgnoredByConductor(), part.channel.isMuted()));
+        }
+        var config = new ConductorConfig.MidConfig();
+        config.setChannelUnits(units);
+        ConductorConfig.save(filename(openedMidi), config);
+    }
+
+    private void togglePlay() {
+        if (player.isPlaying()) {
+            player.stopPlay();
+        } else if (!player.isPlaybackActive() && openedMidi != null && openedMidi.equals(selectedMidi)) {
+            for (Part part : parts) {
+                part.channel.use(part.instrument);
+                part.channel.volume(part.volume / 127f);
+                part.channel.clearReceiver();
+                players.stream().filter(p -> part.players.contains(p.getUUID())).forEach(part.channel::registerReceiver);
             }
-            instrumentNameButton.visible = false;
-            instrumentSelectButton.visible = false;
-            playerSelectionsButton.visible = false;
-            volumeSlider.visible = false;
-            addRenderableWidget(instrumentNameButton);
-            addRenderableWidget(instrumentSelectButton);
-            addRenderableWidget(playerSelectionsButton);
-            addRenderableWidget(volumeSlider);
-            y += 30;
+            saveConfig();
+            player.play(5);
         }
+        updateTransport();
     }
 
-    private void updateParts() {
-        int x = width/2 - 250;
-        int y = height/2 - 120;
-        List<ConductorMidiPlayer.Channel> channels = conductorMidiPlayer.getChannels();
-        for (int index = 0; index < channels.size(); index++) {
-            if (index % pageSize == 0) {
-                x = width/2 - 250;
-                y = height/2 - 120;
-            }
-            instrumentNameButtons.get(index).setX(x + 40);
-            instrumentNameButtons.get(index).setY(y);
-            instrumentSelectButtons.get(index).setX(x + 40 + 85);
-            instrumentSelectButtons.get(index).setY(y);
-            playersSelectButtons.get(index).setX(x + 40 + 85 + 45);
-            playersSelectButtons.get(index).setY(y);
-            volumeSliders.get(index).setX(x + 40 + 85 + 45 + 45);
-            volumeSliders.get(index).setY(y);
-            addRenderableWidget(instrumentNameButtons.get(index));
-            addRenderableWidget(instrumentSelectButtons.get(index));
-            addRenderableWidget(playersSelectButtons.get(index));
-            addRenderableWidget(volumeSliders.get(index));
-            y += 30;
-        }
-        progressBar.setX(width/2 + 130 - 80);
-        progressBar.setY(height/2 + 10);
+    private void updateTransport() {
+        el("open").setDisabled(selectedMidi == null || player.isPlaying());
+        el("play").setDisabled(!player.isPlaying() && (player.isPlaybackActive() || openedMidi == null || !openedMidi.equals(selectedMidi)));
+        el("play").setTextContent(ui(player.isPlaying() ? "server_stop" : "to_play"));
+        el("conduct").setTextContent(ui(needConductor ? "conductor_on" : "conductor_off"));
     }
 
-    private void clearParts() {
-        instrumentNameButtons.forEach(this::removeWidget);
-        instrumentSelectButtons.forEach(this::removeWidget);
-        playersSelectButtons.forEach(this::removeWidget);
-        volumeSliders.forEach(this::removeWidget);
-        instrumentNameButtons.clear();
-        instrumentSelectButtons.clear();
-        playersSelectButtons.clear();
-        volumeSliders.clear();
-    }
-
-    private void displayPage(int pageNo, int pageSize) {
-        List<ConductorMidiPlayer.Channel> channels = conductorMidiPlayer.getChannels();
-        if (pageNo < 1 || (pageNo - 1) * pageSize >= channels.size() || channels.size() == 0) {
-            return;
-        }
-        instrumentNameButtons.forEach(b -> b.visible = false);
-        instrumentSelectButtons.forEach(b -> b.visible = false);
-        playersSelectButtons.forEach(b -> b.visible = false);
-        volumeSliders.forEach(b -> b.visible = false);
-        for (int index = (pageNo - 1) * pageSize; index < Math.min(pageNo * pageSize, channels.size()); index++) {
-            instrumentNameButtons.get(index).visible = true;
-            instrumentSelectButtons.get(index).visible = true;
-            playersSelectButtons.get(index).visible = true;
-            volumeSliders.get(index).visible = true;
-        }
-    }
-
-    private void parseChannelFilterButton(ConductorConfig.MidConfig midConfig) {
-        if (channelFilterButton != null) {
-            removeWidget(channelFilterButton);
-        }
-        List<ConductorMidiPlayer.Channel> channels = conductorMidiPlayer.getChannels();
-        List<SelectionList.Selection<String>> parts = new ArrayList<>();
-        channels.forEach(channel -> parts.add(new SelectionList.Selection<>(channel.instrumentName, channel.instrumentName)));
-        channelFilterButton = new SelectionsButton<>(width/2 + 130 - 40, height/2 + 70, 80, 20, ComponentUtils.translatable("ui.ywzj_midi.channel_filter"), parts, midConfig == null ? null : midConfig.getChannelFilter(), this);
-        addRenderableWidget(channelFilterButton);
-    }
-
-    private void updateChannelFilterButton() {
-        if (channelFilterButton != null) {
-            channelFilterButton.updatePos(width/2 + 130 - 40, height/2 + 70);
-            addRenderableWidget(channelFilterButton);
-        }
-    }
-
-    public void callbackPlayButton() {
-        playButton.setMessage(ComponentUtils.translatable("ui.ywzj_midi.to_play"));
+    public void refreshPlayback() {
+        Minecraft.getInstance().execute(() -> {
+            if (getLinkedDocument() != null) updateTransport();
+        });
     }
 
     @Override
-    public boolean isPauseScreen() {
-        return false;
+    public void tick() {
+        if (getLinkedDocument() != null) syncProgress(player);
     }
-
-    @Override
-    public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
-        boolean keyPressed = super.keyPressed(keyCode, scanCode, modifiers);
-        if (keyPressed || getFocused() != null)
-            return keyPressed;
-        InputConstants.Key mouseKey = InputConstants.getKey(keyCode, scanCode);
-        if (this.minecraft.options.keyInventory.isActiveAndMatches(mouseKey)) {
-            this.onClose();
-            return true;
-        }
-        return false;
-    }
-
 }

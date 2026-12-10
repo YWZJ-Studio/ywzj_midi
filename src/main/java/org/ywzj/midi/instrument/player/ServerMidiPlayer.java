@@ -13,11 +13,7 @@ import org.ywzj.midi.storage.ConductorConfig;
 import org.ywzj.midi.storage.MidiFiles;
 import org.ywzj.midi.util.FileTransfer;
 
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
-import java.util.Optional;
-import java.util.concurrent.atomic.AtomicReference;
 import java.util.stream.Collectors;
 
 public class ServerMidiPlayer extends MidiPlayer {
@@ -27,7 +23,6 @@ public class ServerMidiPlayer extends MidiPlayer {
     private int playIndex = 0;
     private List<String> midPlayList;
     private List<String> configList;
-    private List<String> channelFilter;
     private final FakePlayerEntity conductor;
 
     public ServerMidiPlayer(Player operator, FakePlayerEntity conductor) {
@@ -79,13 +74,15 @@ public class ServerMidiPlayer extends MidiPlayer {
                     if (targetPlayers.size() == 0) {
                         targetPlayers.add(conductor);
                     }
-                    channels.get(index).use(AllInstruments.fromId(unit.getInstrumentIdAsResourceLocation()));
+                    var id = unit.getInstrumentIdAsResourceLocation();
+                    channels.get(index).use(id == null ? null : AllInstruments.fromId(id));
                     channels.get(index).volume((float) unit.getVol() / 127);
+                    channels.get(index).setIgnoredByConductor(unit.isIgnoredByConductor());
+                    channels.get(index).setMuted(unit.isMuted());
                     channels.get(index).clearReceiver();
                     for (LivingEntity p : targetPlayers) {
                         channels.get(index).registerReceiver(p);
                     }
-                    channelFilter = midConfig.getChannelFilter();
                 }
             }
             play(delaySeconds);
@@ -99,7 +96,7 @@ public class ServerMidiPlayer extends MidiPlayer {
 
     @Override
     public void handleStep() {
-        handlePose();
+        updateConductorPose(conductorPose);
     }
 
     @Override
@@ -114,35 +111,7 @@ public class ServerMidiPlayer extends MidiPlayer {
     public void stopPlay() {
         loop = false;
         playIndex = 0;
-        isPlaying = false;
-    }
-
-    private void handlePose() {
-        channelPlayingNotes.keySet().stream().filter(channel -> channelFilter.contains(channel.instrumentName)).forEach(channelPlayingNotes::remove);
-        if (channelPlayingNotes.size() > 1) {
-            conductorPose.pause(false);
-            if (!conductorPose.loop) {
-                conductorPose.loop();
-            }
-            conductorPose.setBpm(bpm);
-            AtomicReference<LivingEntity> lookAtPlayer = new AtomicReference<>();
-            int maxVol = 0;
-            for (Map.Entry<MidiPlayer.Channel, HashMap<Integer, Integer>> channelHashMapEntry : channelPlayingNotes.entrySet()) {
-                Optional<Integer> vol = channelHashMapEntry.getValue().values().stream().max(Integer::compare);
-                if (vol.isPresent()) {
-                    if (vol.get() > maxVol) {
-                        maxVol = vol.get();
-                        channelHashMapEntry.getKey().getReceivers().values().stream().findAny().ifPresent(midiReceiver -> lookAtPlayer.set(midiReceiver.getPlayer()));
-                    }
-                }
-            }
-            conductorPose.setVelocity(maxVol);
-            if (!conductorPose.player.equals(lookAtPlayer.get())) {
-                conductorPose.setLookAtPlayer(lookAtPlayer.get());
-            }
-        } else {
-            conductorPose.pause(true);
-        }
+        super.stopPlay();
     }
 
 }

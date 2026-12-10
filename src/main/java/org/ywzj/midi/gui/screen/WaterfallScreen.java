@@ -14,7 +14,7 @@ import org.ywzj.midi.gui.waterfall.WaterfallPlayer;
 import java.util.List;
 
 @OnlyIn(Dist.CLIENT)
-public class WaterfallScreen extends Screen {
+public class WaterfallScreen extends ConcertScreen {
 
     private static final ResourceLocation KEYBOARD_TEX =
             new ResourceLocation("ywzj_midi", "textures/ui/keyboard.png");
@@ -53,21 +53,26 @@ public class WaterfallScreen extends Screen {
     private final Screen parent;
 
     public WaterfallScreen(WaterfallPlayer waterfallPlayer, Screen parent, Component title) {
-        super(title);
+        super("waterfall", title);
         this.waterfallPlayer = waterfallPlayer;
         this.parent = parent;
     }
 
     @Override
-    protected void init() {
-        super.init();
+    protected void bind() {
+        el("close").setTextContent(Component.translatable("gui.back").getString());
     }
 
     @Override
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
-        this.renderBackground(graphics);
+        super.render(graphics, mouseX, mouseY, partialTick);
+        if (getLinkedDocument() == null) return;
+        var rect = el("roll").getBoundingClientRect();
+        double scale = getLinkedDocument().getViewport().renderScale();
+        int top = (int) Math.ceil(rect.y * scale);
 
-        int screenHeight = this.height;
+        int screenHeight = this.height - top;
+        if (screenHeight <= 0) return;
         int screenWidth = this.width;
         float keyHeight = (float) screenHeight / KEY_COUNT;
         int waterfallLeft = KEYBOARD_WIDTH + KEY_LINE_WIDTH;
@@ -75,6 +80,10 @@ public class WaterfallScreen extends Screen {
 
         if (waterfallWidth <= 0) return;
 
+        graphics.enableScissor(0, top, screenWidth, this.height);
+        graphics.pose().pushPose();
+        graphics.pose().translate(0, top, 200);
+        graphics.fill(0, 0, screenWidth, screenHeight, 0xFF282727);
         float pxPerTick = waterfallWidth / (float) LOOKAHEAD_TICKS;
         long currentTick = waterfallPlayer.getCurrentTick();
 
@@ -85,6 +94,20 @@ public class WaterfallScreen extends Screen {
                 long elapsed = System.currentTimeMillis() - waterfallPlayer.getLastStepTime();
                 currentTick += (long) (elapsed / msPerTick);
             }
+        }
+
+        // 横线标出八度边界，竖线随 MIDI 时间向触发线移动。
+        for (int row = 0; row < KEY_COUNT; row += 12) {
+            int y = Math.round(row * keyHeight);
+            if ((row / 12) % 2 == 0) {
+                graphics.fill(waterfallLeft, y, screenWidth, Math.round((row + 12) * keyHeight), 0xFF302E2C);
+            }
+            graphics.fill(waterfallLeft, y, screenWidth, y + 1, 0xFF4A4540);
+        }
+        long interval = LOOKAHEAD_TICKS / 8;
+        for (long offset = Math.floorMod(-currentTick, interval); offset < LOOKAHEAD_TICKS; offset += interval) {
+            int x = waterfallLeft + Math.round(offset * pxPerTick);
+            graphics.fill(x, 0, x + 1, screenHeight, 0xFF47423D);
         }
 
         long windowEnd = currentTick + LOOKAHEAD_TICKS;
@@ -142,7 +165,7 @@ public class WaterfallScreen extends Screen {
         graphics.pose().popPose();
 
         // 音符触发线
-        graphics.fill(KEYBOARD_WIDTH, 0, KEYBOARD_WIDTH + KEY_LINE_WIDTH, screenHeight, 0xFFFFFFFF);
+        graphics.fill(KEYBOARD_WIDTH, 0, KEYBOARD_WIDTH + KEY_LINE_WIDTH, screenHeight, 0xFFE0B58E);
 
         // 标注各八度的 C 音
         int textColor = 0xFF888888;
@@ -156,12 +179,14 @@ public class WaterfallScreen extends Screen {
             }
         }
 
-        String tickInfo = "Tick: " + currentTick;
+        String tickInfo = Component.translatable("ui.ywzj_midi.tick_position", currentTick).getString();
         graphics.drawString(this.font, tickInfo, waterfallLeft + 4, 4, 0xFFFFFFFF);
 
+        graphics.flush();
         RenderSystem.disableBlend();
 
-        super.render(graphics, mouseX, mouseY, partialTick);
+        graphics.pose().popPose();
+        graphics.disableScissor();
     }
 
     @Override
@@ -170,11 +195,6 @@ public class WaterfallScreen extends Screen {
         if (this.minecraft != null) {
             this.minecraft.setScreen(parent);
         }
-    }
-
-    @Override
-    public boolean isPauseScreen() {
-        return false;
     }
 
 }

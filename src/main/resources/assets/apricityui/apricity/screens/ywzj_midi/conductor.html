@@ -1,0 +1,52 @@
+<!doctype html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <meta name="aui-preload" content="true">
+    <meta name="aui-font-mode" content="web">
+    <meta name="aui-viewport" content="mode=browser,width=1120">
+    <link rel="stylesheet" href="concert.css">
+</head>
+<body class="conductor">
+    <header class="topbar">
+        <div class="wordmark"><span class="mark" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><translation>tab.ywzj_midi</translation></div>
+        <h1 id="page-title"></h1>
+        <button id="close"><translation>gui.done</translation></button>
+    </header>
+    <main class="workspace">
+        <div class="transport">
+            <label for="midi"><translation>ui.ywzj_midi.midi_file</translation></label>
+            <select id="midi"></select>
+            <button id="open"><translation>ui.ywzj_midi.open_mid_file</translation></button>
+            <button id="conduct"><translation>ui.ywzj_midi.conductor_on</translation></button>
+            <div class="actions"><button id="play" class="primary"><translation>ui.ywzj_midi.to_play</translation></button>
+                    <button id="waterfall"><translation>ui.ywzj_midi.waterfall</translation></button></div>
+        </div>
+        <p id="no-midi" class="hint hidden"><translation>info.ywzj_midi.suggestion_mid</translation></p>
+        <div class="mixdesk">
+            <section class="mixer">
+                <div class="section-head"><h2><translation>ui.ywzj_midi.parts</translation></h2><span id="part-count" class="counter"></span></div>
+                <div id="tracks"></div>
+                <p id="empty-tracks" class="empty"><translation>ui.ywzj_midi.open_to_edit</translation></p>
+            </section>
+            <aside id="editor" class="inspector hidden">
+                <h2 id="part-name"></h2>
+                <label for="instrument"><translation>ui.ywzj_midi.select_instrument</translation></label>
+                <select id="instrument"></select>
+                <section class="receiver-panel">
+                    <label for="receiver-search"><translation>ui.ywzj_midi.select_players</translation></label>
+                    <input id="receiver-search" type="text">
+                    <div id="receiver-list">
+                        <div id="receivers"></div>
+                        <p id="no-receivers" class="hint hidden"><translation>ui.ywzj_midi.no_matching_players</translation></p>
+                    </div>
+                </section>
+            </aside>
+        </div>
+        <div class="timeline">
+            <div class="meter-label"><label for="progress"><translation>ui.ywzj_midi.progress</translation></label><span id="progress-value" class="readout"></span></div>
+            <div class="horizontal-fader"><input id="progress" type="range" min="0" max="100" step="1"></div>
+        </div>
+    </main>
+</body>
+</html>

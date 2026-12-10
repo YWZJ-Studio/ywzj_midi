@@ -42,7 +42,7 @@ public class MusicPlayerItem extends Item {
                 return InteractionResultHolder.pass(player.getItemInHand(interactionHand));
             }
             if (SCREENS.get(uuid) == null) {
-                SCREENS.put(uuid, new MusicPlayerScreen(player.position(), ComponentUtils.literal("播放器"), new ClientPlayerInstance(uuid)));
+                SCREENS.put(uuid, new MusicPlayerScreen(player.position(), ComponentUtils.translatable("ui.ywzj_midi.player_title"), new ClientPlayerInstance(uuid)));
             }
             ScreenManager.openMusicPlayerScreen(SCREENS.get(getUUID(itemstack)));
         }

@@ -7,10 +7,7 @@ import org.ywzj.midi.network.message.CFileData;
 import org.ywzj.midi.storage.MidiFiles;
 
 import javax.sound.midi.MidiSystem;
-import java.io.ByteArrayInputStream;
-import java.io.ByteArrayOutputStream;
-import java.io.File;
-import java.io.FileInputStream;
+import java.io.*;
 import java.util.Arrays;
 import java.util.HashMap;
 import java.util.UUID;
@@ -20,20 +17,14 @@ public class FileTransfer {
 
     public static final ConcurrentHashMap<UUID, HashMap<String, ByteArrayOutputStream>> TASKS = new ConcurrentHashMap<>();
 
-    public static void upload(File file, short type) {
-        try {
-            FileInputStream fis = new FileInputStream(file);
+    public static void upload(File file, short type) throws IOException {
+        try (FileInputStream fis = new FileInputStream(file)) {
             byte[] networkData = new byte[8192];
             int readSize;
             while ((readSize = fis.read(networkData)) >= 0) {
                 Channel.CHANNEL.sendToServer(new CFileData(fis.available() == 0,
-                        networkData.length == readSize ? networkData : Arrays.copyOf(networkData, readSize),
-                        type,
-                        file.getName()));
+                        Arrays.copyOf(networkData, readSize), type, file.getName()));
             }
-            fis.close();
-        } catch (Exception exception) {
-            exception.printStackTrace();
         }
     }
 

@@ -1,8 +1,7 @@
 package org.ywzj.midi.gui.waterfall;
 
-import org.ywzj.midi.gui.screen.MidiInstrumentScreen;
-import org.ywzj.midi.gui.widget.ValueSlider;
-import org.ywzj.midi.instrument.player.InstrumentMidiPlayer;
+import net.minecraft.client.Minecraft;
+import org.ywzj.midi.instrument.player.MidiPlayer;
 
 import javax.sound.midi.*;
 import java.io.File;
@@ -10,25 +9,34 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
+import java.util.concurrent.atomic.AtomicInteger;
 
-public class WaterfallPlayer extends InstrumentMidiPlayer {
+public class WaterfallPlayer extends MidiPlayer {
 
     private final List<WaterfallNote> waterNotes = new ArrayList<>();
     private volatile long currentTick;
     private volatile long lastStepTime;
     private volatile double currentMsPerTick;
-    private ValueSlider progressBar;
+    // 界面线程只提交目标进度，播放线程在事件边界统一移动所有声部。
+    private final AtomicInteger requestedProgress = new AtomicInteger(-1);
+    private volatile int progress;
 
-    public WaterfallPlayer(MidiInstrumentScreen screen) {
-        super(screen);
+    private final Runnable onPlaybackEnd;
+
+    public WaterfallPlayer(Runnable onPlaybackEnd) {
+        super(Minecraft.getInstance().player);
+        this.onPlaybackEnd = onPlaybackEnd;
     }
 
-    public WaterfallPlayer(Runnable endCallback) {
-        super(endCallback);
+    @Override
+    public void endCallback() {
+        onPlaybackEnd.run();
     }
 
     @Override
     public boolean open(File file) {
+        requestedProgress.set(-1);
+        progress = 0;
         waterNotes.clear();
         currentTick = 0;
         // 启动播放前预先解析所有音轨的瀑布音符。
@@ -44,8 +52,13 @@ public class WaterfallPlayer extends InstrumentMidiPlayer {
         return super.open(file);
     }
 
-    public void setProgressBar(ValueSlider progressBar) {
-        this.progressBar = progressBar;
+    public int getProgress() {
+        int pending = requestedProgress.get();
+        return pending >= 0 ? pending : progress;
+    }
+
+    public void seek(int percent) {
+        requestedProgress.set(Math.max(0, Math.min(100, percent)));
     }
 
     @Override
@@ -59,9 +72,10 @@ public class WaterfallPlayer extends InstrumentMidiPlayer {
     }
 
     private void updateProgressBar() {
-        if (progressBar == null || allEvents.isEmpty()) return;
-        if (progressBar.isUpdated()) {
-            int seekStep = (int) (allEvents.size() * ((float) progressBar.value / progressBar.maxValue));
+        if (allEvents.isEmpty()) return;
+        int requested = requestedProgress.getAndSet(-1);
+        if (requested >= 0) {
+            int seekStep = Math.min(allEvents.size() - 1, (int) (allEvents.size() * (requested / 100.0)));
             if (seekStep >= 0 && seekStep < allEvents.size()) {
                 step = seekStep;
                 long targetTick = allEvents.get(step).getTick();
@@ -77,9 +91,8 @@ public class WaterfallPlayer extends InstrumentMidiPlayer {
                 lastTick = targetTick;
                 currentTick = targetTick;
             }
-        } else if (step % 10 == 0) {
-            progressBar.updateValue((double) step / allEvents.size());
         }
+        progress = (int) ((step + 1) * 100L / allEvents.size());
     }
 
     public List<WaterfallNote> getWaterNotes() {
