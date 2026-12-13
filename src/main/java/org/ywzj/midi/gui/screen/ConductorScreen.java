@@ -25,6 +25,7 @@ import java.util.function.Consumer;
 import java.util.function.IntConsumer;
 
 public class ConductorScreen extends ConcertScreen {
+
     private final List<Part> parts = new ArrayList<>();
     private List<Instrument> instruments;
     private List<LivingEntity> players;
@@ -35,6 +36,7 @@ public class ConductorScreen extends ConcertScreen {
     public volatile boolean needConductor = true;
 
     private static class Part {
+
         final MidiPlayer.Channel channel;
         final Set<UUID> players = new LinkedHashSet<>();
         Instrument instrument;
@@ -43,6 +45,7 @@ public class ConductorScreen extends ConcertScreen {
         Part(MidiPlayer.Channel channel) {
             this.channel = channel;
         }
+
     }
 
     public ConductorScreen(Component title) {
@@ -326,4 +329,5 @@ public class ConductorScreen extends ConcertScreen {
     public void tick() {
         if (getLinkedDocument() != null) syncProgress(player);
     }
+
 }

@@ -1,3 +1,46 @@
 {
-  "tab_index": 6
+  "tab_index": 6,
+  "model": "ywzj_midi:instrument/double_bass",
+  "texture": "ywzj_midi:textures/instrument/double_bass.png",
+  "display": {
+    "third_person_right_hand": {
+      "rotation": [-21.25, 0, 0],
+      "translation": [-0.01562, 0.40625, -0.28125],
+      "scale": [2, 2, 2]
+    },
+    "third_person_left_hand": {
+      "rotation": [-88.80185, -146.57269, 140.16845],
+      "translation": [0.09375, -0.875, -0.29688],
+      "scale": [2, 2, 2]
+    },
+    "first_person_right_hand": {
+      "rotation": [-77.75, 0, 0],
+      "translation": [-0.14062, 0.07812, -0.20312],
+      "scale": [1.45, 1.45, 1.45]
+    },
+    "first_person_left_hand": {
+      "rotation": [-77, 0, 0],
+      "translation": [0.1875, -0.01562, -0.23438],
+      "scale": [1.45, 1.45, 1.45]
+    },
+    "ground": {
+      "rotation": [-90, 0, 0],
+      "translation": [0, 0.84375, 0],
+      "scale": [1.6, 1.6, 1.6]
+    },
+    "gui": {
+      "rotation": [-50.43489, -136.50987, -17.42822],
+      "translation": [0.0625, 0.04688, 0],
+      "scale": [0.95, 0.95, 0.95]
+    },
+    "head": {
+      "translation": [0, 1.53125, 0],
+      "scale": [3, 3, 3]
+    },
+    "fixed": {
+      "rotation": [-90, 0, 0],
+      "translation": [-0.01562, -0.07812, -0.29688],
+      "scale": [0.9, 0.9, 0.9]
+    }
+  }
 }

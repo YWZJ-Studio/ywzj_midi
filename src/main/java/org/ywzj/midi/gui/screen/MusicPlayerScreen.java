@@ -11,6 +11,7 @@ import java.nio.file.Path;
 import java.util.List;
 
 public class MusicPlayerScreen extends ConcertScreen {
+
     private final ClientPlayerInstance player;
     private final Vec3 pos;
     private List<Path> files = List.of();
@@ -122,4 +123,5 @@ public class MusicPlayerScreen extends ConcertScreen {
     }
 
     private enum Source { LOCAL, PLAYLIST, NETWORK }
+
 }

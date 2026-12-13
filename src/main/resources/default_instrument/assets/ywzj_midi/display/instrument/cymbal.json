@@ -1,3 +1,38 @@
 {
-  "tab_index": 17
+  "tab_index": 17,
+  "model": "ywzj_midi:instrument/cymbal",
+  "texture": "ywzj_midi:textures/block/orchestra.png",
+  "display": {
+    "third_person_right_hand": {
+      "rotation": [-79.77438, 84.61432, 169.27208],
+      "translation": [-0.09375, -0.10938, 0],
+      "scale": [0.6, 0.6, 0.6]
+    },
+    "third_person_left_hand": {
+      "rotation": [-82, -90, -170],
+      "translation": [0.09375, -0.10938, 0],
+      "scale": [0.6, 0.6, 0.6]
+    },
+    "first_person_right_hand": {
+      "rotation": [0, -90, 0]
+    },
+    "first_person_left_hand": {
+      "rotation": [0, 90, 0]
+    },
+    "ground": {
+      "scale": [0.7, 0.7, 0.7]
+    },
+    "gui": {
+      "rotation": [-54.02112, -143.88363, -4.48004],
+      "translation": [0.04688, 0.03125, 0],
+      "scale": [0.8, 0.8, 0.8]
+    },
+    "head": {
+      "translation": [0, 0.53125, 0]
+    },
+    "fixed": {
+      "rotation": [-90, 0, 0],
+      "translation": [0, 0, -0.07812]
+    }
+  }
 }

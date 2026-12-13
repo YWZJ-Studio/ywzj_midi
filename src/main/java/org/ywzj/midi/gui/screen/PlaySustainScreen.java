@@ -8,6 +8,7 @@ import java.util.HashMap;
 import java.util.UUID;
 
 public abstract class PlaySustainScreen extends PlayKeyScreen {
+
     protected final HashMap<String, UUID> notes = new HashMap<>();
 
     protected PlaySustainScreen(Instrument instrument, Vec3 pos, Component title) {
@@ -18,4 +19,5 @@ public abstract class PlaySustainScreen extends PlayKeyScreen {
     protected boolean isSounding(String notation) {
         return notes.containsKey(notation);
     }
+
 }

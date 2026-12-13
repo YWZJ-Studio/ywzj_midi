@@ -12,6 +12,7 @@ import org.ywzj.midi.network.Channel;
 import org.ywzj.midi.network.handler.PoseHandler;
 import org.ywzj.midi.network.message.CPoseData;
 import org.ywzj.midi.pose.handler.NotesHandler;
+import org.ywzj.midi.pose.handler.TromboneSlideHandler;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -82,6 +83,11 @@ public class PoseManager {
         } else {
             // 第一人称仅隐藏演奏者身体，仍需更新琴键动画。
             updateInstrumentEntityNotes(pose);
+            if (TromboneSlideHandler.ID.equals(pose.instrumentId) && pose.notes != null && !pose.notes.isEmpty()) {
+                var player = Minecraft.getInstance().player;
+                int note = pose.notes.get(0);
+                Minecraft.getInstance().execute(() -> TromboneSlideHandler.updateHeldSlide(player, note));
+            }
         }
         Channel.CHANNEL.sendToServer(new CPoseData(playerUuid, pose));
     }

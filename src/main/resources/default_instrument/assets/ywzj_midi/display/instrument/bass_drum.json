@@ -1,3 +1,28 @@
 {
-  "tab_index": 16
+  "tab_index": 16,
+  "model": "ywzj_midi:instrument/bass_drum",
+  "texture": "ywzj_midi:textures/block/orchestra.png",
+  "display": {
+    "first_person_right_hand": {
+      "scale": [0.5, 0.5, 0.5]
+    },
+    "first_person_left_hand": {
+      "scale": [0.5, 0.5, 0.5]
+    },
+    "ground": {
+      "translation": [0, 0.32812, 0]
+    },
+    "gui": {
+      "rotation": [-17.2294, -148.4333, -10.3141],
+      "translation": [0.04688, -0.15625, 0],
+      "scale": [0.7, 0.7, 0.7]
+    },
+    "head": {
+      "translation": [0, 0.78125, 0]
+    },
+    "fixed": {
+      "translation": [0, -0.1875, -0.28125],
+      "scale": [0.7, 0.7, 0.7]
+    }
+  }
 }

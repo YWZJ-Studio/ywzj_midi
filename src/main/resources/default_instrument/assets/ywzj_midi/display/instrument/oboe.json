@@ -1,3 +1,44 @@
 {
-  "tab_index": 7
+  "tab_index": 7,
+  "model": "ywzj_midi:instrument/oboe",
+  "texture": "ywzj_midi:textures/block/orchestra.png",
+  "display": {
+    "third_person_right_hand": {
+      "rotation": [37.36965, 160.3508, 11.18226],
+      "translation": [-0.0625, 0.01562, -0.04688],
+      "scale": [0.35, 0.35, 0.35]
+    },
+    "third_person_left_hand": {
+      "rotation": [0, 180, 0],
+      "translation": [0, 0.1875, 0],
+      "scale": [0.35, 0.35, 0.35]
+    },
+    "first_person_right_hand": {
+      "rotation": [82.75, 180, 0],
+      "translation": [0.48438, -0.59375, -1.01562]
+    },
+    "first_person_left_hand": {
+      "rotation": [85.25, 180, 0],
+      "translation": [-0.3125, -0.59375, -0.76562]
+    },
+    "ground": {
+      "rotation": [90, 0, 0],
+      "translation": [0, 0.5, 0],
+      "scale": [0.35, 0.35, 0.35]
+    },
+    "gui": {
+      "rotation": [49.41673, 39.45664, 11.82896],
+      "translation": [0.04688, 0.14062, 0],
+      "scale": [0.46, 0.46, 0.46]
+    },
+    "head": {
+      "translation": [0.04688, 0.625, 0],
+      "scale": [0.5, 0.5, 0.5]
+    },
+    "fixed": {
+      "rotation": [45, 90, -90],
+      "translation": [-0.0625, 0, -0.125],
+      "scale": [0.5, 0.5, 0.5]
+    }
+  }
 }

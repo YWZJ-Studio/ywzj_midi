@@ -18,6 +18,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class ServerMidiScreen extends ConcertScreen {
+
     private final LivingEntity conductor;
     private final List<Entry> entries = new ArrayList<>();
     private List<Path> mids;
@@ -25,8 +26,10 @@ public class ServerMidiScreen extends ConcertScreen {
     private boolean uploading;
 
     private static class Entry {
+
         Path midi;
         Path config;
+
     }
 
     public ServerMidiScreen(Component title, LivingEntity conductor) {

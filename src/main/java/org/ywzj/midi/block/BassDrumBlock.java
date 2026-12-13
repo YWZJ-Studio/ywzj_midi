@@ -6,25 +6,21 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.EntityBlock;
-import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
-import org.jetbrains.annotations.Nullable;
 import org.ywzj.midi.YwzjMidi;
 import org.ywzj.midi.all.AllInstruments;
 import org.ywzj.midi.audio.NotePlayer;
-import org.ywzj.midi.blockentity.TimpaniBlockEntity;
 import org.ywzj.midi.item.InstrumentToolItem;
 import org.ywzj.midi.pose.action.BassDrumPlayPose;
 
 import java.util.UUID;
 
-public class BassDrumBlock extends HorizontalBlock implements EntityBlock {
+public class BassDrumBlock extends BedrockInstrumentBlock {
 
     private static final VoxelShape SHAPE_NORTH = Shapes.box(-0.08, 0.01, 0, 1.08, 1.55, 1);
     private static final VoxelShape SHAPE_SOUTH = Shapes.box(-0.08, 0.01, 0, 1.08, 1.55, 1);
@@ -60,12 +56,6 @@ public class BassDrumBlock extends HorizontalBlock implements EntityBlock {
             case WEST -> SHAPE_WEST;
             case DOWN, UP -> null;
         };
-    }
-
-    @Nullable
-    @Override
-    public BlockEntity newBlockEntity(BlockPos blockPos, BlockState blockState) {
-        return new TimpaniBlockEntity(blockPos, blockState);
     }
 
 }

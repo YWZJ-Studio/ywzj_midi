@@ -1,3 +1,18 @@
 {
-  "tab_index": 15
+  "tab_index": 15,
+  "model": "ywzj_midi:instrument/timpani",
+  "texture": "ywzj_midi:textures/block/orchestra.png",
+  "display": {
+    "ground": {
+      "translation": [0, 0.32812, 0]
+    },
+    "gui": {
+      "rotation": [-17.2294, -148.4333, -10.3141],
+      "translation": [-0.0625, 0.03125, 0],
+      "scale": [0.8, 0.8, 0.8]
+    },
+    "head": {
+      "translation": [0, 0.84375, -0.0625]
+    }
+  }
 }

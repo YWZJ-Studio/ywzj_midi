@@ -1,3 +1,44 @@
 {
-  "tab_index": 4
+  "tab_index": 4,
+  "model": "ywzj_midi:instrument/viola",
+  "texture": "ywzj_midi:textures/instrument/viola.png",
+  "display": {
+    "third_person_right_hand": {
+      "rotation": [-21.25, 0, 0],
+      "translation": [-0.01562, 0.15625, -0.40625],
+      "scale": [0.8, 0.8, 0.8]
+    },
+    "third_person_left_hand": {
+      "rotation": [0.97815, -167.99823, -24.90207],
+      "translation": [-0.125, 0.39062, 0.35938],
+      "scale": [0.8, 0.8, 0.8]
+    },
+    "first_person_right_hand": {
+      "rotation": [-80.01173, 142.93971, -150.35965],
+      "translation": [-0.09375, 0.10938, -0.07812],
+      "scale": [0.8, 0.8, 0.8]
+    },
+    "first_person_left_hand": {
+      "rotation": [-44.00175, -127.11855, -3.25926],
+      "translation": [0.21875, 0.5, 0.21875]
+    },
+    "ground": {
+      "rotation": [-90, 0, 0],
+      "translation": [0, 0.3125, 0],
+      "scale": [0.8, 0.8, 0.8]
+    },
+    "gui": {
+      "rotation": [-50.43489, -136.50987, -17.42822],
+      "translation": [0.10938, 0.125, 0],
+      "scale": [0.9, 0.9, 0.9]
+    },
+    "head": {
+      "translation": [0, 0.89062, 0]
+    },
+    "fixed": {
+      "rotation": [-90, 0, 0],
+      "translation": [0, -0.07812, -0.34375],
+      "scale": [0.8, 0.8, 0.8]
+    }
+  }
 }

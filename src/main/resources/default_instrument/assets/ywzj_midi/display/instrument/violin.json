@@ -1,3 +1,44 @@
 {
-  "tab_index": 3
+  "model": "ywzj_midi:instrument/violin",
+  "texture": "ywzj_midi:textures/instrument/violin.png",
+  "tab_index": 3,
+  "display": {
+    "third_person_right_hand": {
+      "translation": [-0.015625, 0.15625, -0.34375],
+      "rotation": [-21.25, 0, 0],
+      "scale": [0.7, 0.7, 0.7]
+    },
+    "third_person_left_hand": {
+      "translation": [-0.125, 0.390625, 0.359375],
+      "rotation": [0.978145, -167.998225, -24.902068],
+      "scale": [0.7, 0.7, 0.7]
+    },
+    "first_person_right_hand": {
+      "translation": [-0.046875, 0.078125, -0.203125],
+      "rotation": [-80.011728, 142.939711, -150.359654],
+      "scale": [0.7, 0.7, 0.7]
+    },
+    "first_person_left_hand": {
+      "translation": [0.21875, 0.5, 0.21875],
+      "rotation": [-44.001749, -127.118551, -3.259263]
+    },
+    "ground": {
+      "translation": [0, 0.3125, 0],
+      "rotation": [-90, 0, 0],
+      "scale": [0.7, 0.7, 0.7]
+    },
+    "gui": {
+      "translation": [0.109375, 0.125, 0],
+      "rotation": [-50.434885, -136.509865, -17.428218],
+      "scale": [0.8, 0.8, 0.8]
+    },
+    "head": {
+      "translation": [0, 0.890625, 0]
+    },
+    "fixed": {
+      "translation": [-0.015625, -0.078125, -0.296875],
+      "rotation": [-90, 0, 0],
+      "scale": [0.7, 0.7, 0.7]
+    }
+  }
 }

@@ -1,3 +1,43 @@
 {
-  "tab_index": 13
+  "tab_index": 13,
+  "model": "ywzj_midi:instrument/trombone",
+  "texture": "ywzj_midi:textures/block/orchestra.png",
+  "display": {
+    "third_person_right_hand": {
+      "rotation": [0, 180, 90],
+      "translation": [0.20312, 0.25, 0.25],
+      "scale": [0.9, 0.9, 0.9]
+    },
+    "third_person_left_hand": {
+      "rotation": [14.96456, -162.6956, 52.74947],
+      "translation": [-0.125, 0.04688, -0.46875],
+      "scale": [0.9, 0.9, 0.9]
+    },
+    "first_person_right_hand": {
+      "rotation": [40.54363, -175.03627, -0.01877],
+      "translation": [0.03125, -0.25, -0.65625]
+    },
+    "first_person_left_hand": {
+      "rotation": [7.54632, -153.50288, 15.26577],
+      "translation": [-0.14062, 0.20312, -0.35938]
+    },
+    "ground": {
+      "translation": [0, 0.125, 0],
+      "scale": [0.6, 0.6, 0.6]
+    },
+    "gui": {
+      "rotation": [-44.75478, 109.99716, -179.92305],
+      "translation": [0.125, -0.01562, 0],
+      "scale": [0.54, 0.54, 0.54]
+    },
+    "head": {
+      "rotation": [-5.5, 0, 0],
+      "translation": [0, 0.73438, 0.32812]
+    },
+    "fixed": {
+      "rotation": [-45, -90, 180],
+      "translation": [-0.10938, -0.01562, -0.0625],
+      "scale": [0.54, 0.54, 0.54]
+    }
+  }
 }

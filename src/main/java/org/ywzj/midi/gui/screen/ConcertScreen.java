@@ -15,6 +15,7 @@ import java.util.function.Function;
 import java.util.function.IntConsumer;
 
 abstract class ConcertScreen extends ApricityScreen {
+
     private final Component caption;
     private Document boundDocument;
 
@@ -171,4 +172,5 @@ abstract class ConcertScreen extends ApricityScreen {
         }
         return false;
     }
+
 }

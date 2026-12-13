@@ -156,4 +156,5 @@ public abstract class PlayKeyScreen extends MidiInstrumentScreen {
         if (index >= 0 && index < buttons.size()) buttons.get(index).getClassList().remove("pressed");
         return super.keyReleased(keyCode, scanCode, modifiers);
     }
+
 }

@@ -1,3 +1,46 @@
 {
-  "tab_index": 10
+  "tab_index": 10,
+  "model": "ywzj_midi:instrument/bassoon",
+  "texture": "ywzj_midi:textures/block/orchestra.png",
+  "display": {
+    "third_person_right_hand": {
+      "rotation": [54.63892, 145.23223, -110.85515],
+      "translation": [-0.48438, 0.15625, 0.17188],
+      "scale": [0.8, 0.8, 0.8]
+    },
+    "third_person_left_hand": {
+      "rotation": [0, 180, 0],
+      "translation": [0, 0.1875, 0],
+      "scale": [0.8, 0.8, 0.8]
+    },
+    "first_person_right_hand": {
+      "rotation": [82.75, 180, 0],
+      "translation": [0.125, -0.64062, -1.01562],
+      "scale": [2, 2, 2]
+    },
+    "first_person_left_hand": {
+      "rotation": [85.25, 180, 0],
+      "translation": [-0.10938, -0.42188, -0.76562],
+      "scale": [2, 2, 2]
+    },
+    "ground": {
+      "rotation": [90, 0, 0],
+      "translation": [0, 0.6875, 0],
+      "scale": [0.6, 0.6, 0.6]
+    },
+    "gui": {
+      "rotation": [49.41673, 39.45664, 11.82896],
+      "translation": [0.04688, 0.14062, 0],
+      "scale": [0.46, 0.46, 0.46]
+    },
+    "head": {
+      "translation": [0.125, 1.09375, 0],
+      "scale": [1.5, 1.5, 1.5]
+    },
+    "fixed": {
+      "rotation": [45, 90, -90],
+      "translation": [-0.0625, 0, -0.23438],
+      "scale": [0.5, 0.5, 0.5]
+    }
+  }
 }

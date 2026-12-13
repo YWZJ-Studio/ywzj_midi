@@ -6,15 +6,12 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.EntityBlock;
-import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
-import org.jetbrains.annotations.Nullable;
 import org.ywzj.midi.YwzjMidi;
 import org.ywzj.midi.all.AllInstruments;
 import org.ywzj.midi.audio.NotePlayer;
@@ -25,7 +22,7 @@ import org.ywzj.midi.pose.action.TimpaniPlayPose;
 
 import java.util.UUID;
 
-public class TimpaniBlock extends HorizontalBlock implements EntityBlock {
+public class TimpaniBlock extends BedrockInstrumentBlock {
 
     private static final VoxelShape SHAPE_NORTH = Shapes.box(0, 0.01, -0.2, 1, 0.95, 0.85);
     private static final VoxelShape SHAPE_SOUTH = Shapes.box(0, 0.01, 0.15, 1, 0.95, 1.2);
@@ -37,24 +34,27 @@ public class TimpaniBlock extends HorizontalBlock implements EntityBlock {
     }
 
     @Override
+    public TimpaniBlockEntity newBlockEntity(BlockPos pos, BlockState state) {
+        return new TimpaniBlockEntity(pos, state);
+    }
+
+    @Override
     public InteractionResult use(BlockState state, Level world, BlockPos pos, Player player, InteractionHand hand, BlockHitResult ray) {
-        if (world.isClientSide) {
-            TimpaniBlockEntity timpaniBlockEntity = (TimpaniBlockEntity) world.getBlockEntity(pos);
-            if (timpaniBlockEntity == null) {
-                throw new RuntimeException("Can't find Timpani in " + pos);
-            }
-            if (hand.equals(InteractionHand.MAIN_HAND)) {
-                if (player.isCrouching()) {
-                    ScreenManager.openTimpaniScreen(pos, timpaniBlockEntity);
-                } else if (InstrumentToolItem.matches(player.getItemInHand(hand), AllInstruments.fromId(YwzjMidi.modLocation("bass_drum")))) {
-                    if (timpaniBlockEntity.timpaniPlayPose == null) {
-                        timpaniBlockEntity.timpaniPlayPose = new TimpaniPlayPose(player);
-                    } else {
-                        UUID uuid = UUID.randomUUID();
-                        timpaniBlockEntity.timpaniPlayPose.hit(timpaniBlockEntity.note);
-                        NotePlayer.playNote(uuid, new Vec3(pos.getX(), pos.getY(), pos.getZ()), AllInstruments.fromId(YwzjMidi.modLocation("timpani")), 0, timpaniBlockEntity.note, 127, 0, player);
-                    }
+        if (!world.isClientSide || hand != InteractionHand.MAIN_HAND
+                || !(world.getBlockEntity(pos) instanceof TimpaniBlockEntity timpani)) {
+            return InteractionResult.PASS;
+        }
+        if (player.isCrouching()) {
+            ScreenManager.openTimpaniScreen(pos, timpani);
+        } else {
+            var instrument = AllInstruments.fromId(YwzjMidi.modLocation("timpani"));
+            if (InstrumentToolItem.matches(player.getItemInHand(hand), instrument)) {
+                if (timpani.timpaniPlayPose == null) {
+                    timpani.timpaniPlayPose = new TimpaniPlayPose(player);
                 }
+                timpani.timpaniPlayPose.hit(timpani.note);
+                NotePlayer.playNote(UUID.randomUUID(), new Vec3(pos.getX(), pos.getY(), pos.getZ()), instrument,
+                        0, timpani.note, 127, 0, player);
             }
         }
         return InteractionResult.PASS;
@@ -69,12 +69,6 @@ public class TimpaniBlock extends HorizontalBlock implements EntityBlock {
             case WEST -> SHAPE_WEST;
             case DOWN, UP -> null;
         };
-    }
-
-    @Nullable
-    @Override
-    public BlockEntity newBlockEntity(BlockPos blockPos, BlockState blockState) {
-        return new TimpaniBlockEntity(blockPos, blockState);
     }
 
 }

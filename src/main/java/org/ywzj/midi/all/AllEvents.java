@@ -5,6 +5,7 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.item.ItemStack;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
+import net.minecraftforge.client.event.EntityRenderersEvent;
 import net.minecraftforge.client.event.RegisterClientReloadListenersEvent;
 import net.minecraftforge.event.AddPackFindersEvent;
 import net.minecraftforge.event.entity.EntityAttributeCreationEvent;
@@ -15,6 +16,7 @@ import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 import org.ywzj.midi.YwzjMidi;
 import org.ywzj.midi.audio.ServerSoundManager;
+import org.ywzj.midi.client.render.block.BedrockInstrumentBlockRenderer;
 import org.ywzj.midi.client.resource.ClientAssetsManager;
 import org.ywzj.midi.entity.InstrumentEntity;
 import org.ywzj.midi.item.MusicPlayerItem;
@@ -78,6 +80,11 @@ public class AllEvents {
     @OnlyIn(Dist.CLIENT)
     @Mod.EventBusSubscriber(modid = YwzjMidi.MOD_ID, bus = Mod.EventBusSubscriber.Bus.MOD, value = Dist.CLIENT)
     public static class AllClientModEvents {
+
+        @SubscribeEvent
+        public static void onRegisterRenderers(EntityRenderersEvent.RegisterRenderers event) {
+            event.registerBlockEntityRenderer(AllBlockEntities.NOTE_BLOCK_ENTITY.get(), context -> new BedrockInstrumentBlockRenderer<>());
+        }
 
         @SubscribeEvent
         public static void onRegisterClientReloadListeners(RegisterClientReloadListenersEvent event) {

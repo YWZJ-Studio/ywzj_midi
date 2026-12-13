@@ -11,6 +11,7 @@ import net.minecraftforge.registries.RegistryObject;
 import org.ywzj.midi.YwzjMidi;
 import org.ywzj.midi.block.*;
 import org.ywzj.midi.block.piano.U1HBlock;
+import org.ywzj.midi.item.InstrumentBlockItem;
 
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Supplier;
@@ -48,7 +49,13 @@ public class AllBlocks {
 
     private static <T extends Block> RegistryObject<Item> registerBlockItem(String namespace, String name, RegistryObject<T> block, boolean miscTab) {
         DeferredRegister<Item> itemDeferredRegister = AllItems.ITEMS.computeIfAbsent(namespace, k -> DeferredRegister.create(ForgeRegistries.ITEMS, namespace));
-        RegistryObject<Item> registryObject = itemDeferredRegister.register(name, () -> new BlockItem(block.get(), new Item.Properties()));
+        RegistryObject<Item> registryObject = itemDeferredRegister.register(name, () -> {
+            Block registeredBlock = block.get();
+            if (registeredBlock instanceof BedrockInstrumentBlock) {
+                return new InstrumentBlockItem(registeredBlock, new Item.Properties());
+            }
+            return new BlockItem(registeredBlock, new Item.Properties());
+        });
         if (miscTab) {
             AllTabs.MISC_ITEMS.add(registryObject);
         }

@@ -1,3 +1,41 @@
 {
-  "tab_index": 11
+  "tab_index": 11,
+  "model": "ywzj_midi:instrument/horn",
+  "texture": "ywzj_midi:textures/block/orchestra.png",
+  "display": {
+    "third_person_right_hand": {
+      "rotation": [-41.83909, -157.3123, 35.17829],
+      "translation": [-0.35938, 0.15625, 0.15625],
+      "scale": [0.3, 0.3, 0.3]
+    },
+    "third_person_left_hand": {
+      "scale": [0.3, 0.3, 0.3]
+    },
+    "first_person_right_hand": {
+      "rotation": [42.7864, -166.31328, 13.39285],
+      "translation": [-0.125, 0.03125, 0.23438],
+      "scale": [0.4, 0.4, 0.4]
+    },
+    "first_person_left_hand": {
+      "scale": [0.4, 0.4, 0.4]
+    },
+    "ground": {
+      "translation": [0, 0.0625, 0],
+      "scale": [0.3, 0.3, 0.3]
+    },
+    "gui": {
+      "rotation": [55.56947, 59.79085, 54.78207],
+      "translation": [0, -0.0625, 0],
+      "scale": [0.35, 0.35, 0.35]
+    },
+    "head": {
+      "translation": [-0.23438, 0.39062, 0],
+      "scale": [0.5, 0.5, 0.5]
+    },
+    "fixed": {
+      "rotation": [63.87, -90, 87.69],
+      "translation": [-0.01562, -0.0625, 0.0625],
+      "scale": [0.4, 0.4, 0.4]
+    }
+  }
 }

@@ -6,6 +6,7 @@ import net.minecraft.network.chat.Component;
 import org.ywzj.midi.entity.FakePlayerEntity;
 
 public class FakePlayerScreen extends ConcertScreen {
+
     private final FakePlayerEntity musician;
 
     public FakePlayerScreen(Component title, FakePlayerEntity musician) {
@@ -43,4 +44,5 @@ public class FakePlayerScreen extends ConcertScreen {
         }
         super.onClose();
     }
+
 }
