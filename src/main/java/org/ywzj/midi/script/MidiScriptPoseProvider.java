@@ -14,13 +14,11 @@ import java.util.concurrent.ConcurrentHashMap;
 public class MidiScriptPoseProvider {
 
     private static final MidiScriptPoseProvider INSTANCE = new MidiScriptPoseProvider();
-
     private final ConcurrentHashMap<ResourceLocation, Scriptable> instrumentScopes = new ConcurrentHashMap<>();
     private final ConcurrentHashMap<ResourceLocation, Function> playPoseFunctions = new ConcurrentHashMap<>();
     private final ConcurrentHashMap<ResourceLocation, Function> holdPoseFunctions = new ConcurrentHashMap<>();
     private final ConcurrentHashMap<ResourceLocation, Function> modelPoseFunctions = new ConcurrentHashMap<>();
     private static final ConcurrentHashMap<ResourceLocation, String> scriptOverrides = new ConcurrentHashMap<>();
-
     private MidiScriptManager scriptManager;
     private volatile boolean initialized = false;
 

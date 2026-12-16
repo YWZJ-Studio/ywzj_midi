@@ -20,16 +20,12 @@ public class WaterfallScreen extends ConcertScreen {
             new ResourceLocation("ywzj_midi", "textures/ui/keyboard.png");
     private static final int TEX_W = 1822;
     private static final int TEX_H = 154;
-
     private static final int KEYBOARD_WIDTH = 40;
     private static final int KEY_LINE_WIDTH = 2;
-
     private static final int MIN_NOTE = 12;
     private static final int MAX_NOTE = 108;
     private static final int KEY_COUNT = MAX_NOTE - MIN_NOTE + 1;
-
     private static final long LOOKAHEAD_TICKS = 1920; // 每四分音符 480 tick 时约为 4 拍
-
     private static final int[] CHANNEL_COLORS = {
             0xFF4A90D9,
             0xFF50B86C,
@@ -48,7 +44,6 @@ public class WaterfallScreen extends ConcertScreen {
             0xFF795548,
             0xFF607D8B,
     };
-
     private final WaterfallPlayer waterfallPlayer;
     private final Screen parent;
 

@@ -20,7 +20,6 @@ public class WaterfallPlayer extends MidiPlayer {
     // 界面线程只提交目标进度，播放线程在事件边界统一移动所有声部。
     private final AtomicInteger requestedProgress = new AtomicInteger(-1);
     private volatile int progress;
-
     private final Runnable onPlaybackEnd;
 
     public WaterfallPlayer(Runnable onPlaybackEnd) {

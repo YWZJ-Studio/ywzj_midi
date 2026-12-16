@@ -14,7 +14,6 @@ class InstrumentPerformance {
 
     private static final int MAX_CATCH_UP = 12;
     private static final MidiScriptPoseProvider SCRIPTS = MidiScriptPoseProvider.getInstance();
-
     final LivingEntity player;
     final Instrument instrument;
     final int instrumentEntityId;
