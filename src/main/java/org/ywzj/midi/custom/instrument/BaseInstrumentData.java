@@ -29,6 +29,7 @@ public abstract class BaseInstrumentData {
     protected InteractionHand toolHand;
     protected InteractionHand playHand;
     protected String itemType;
+    private double length;
 
     public BaseInstrumentData() {}
 
@@ -52,6 +53,7 @@ public abstract class BaseInstrumentData {
             this.playHand = "main_hand".equalsIgnoreCase(pojo.playHand) ? InteractionHand.MAIN_HAND : InteractionHand.OFF_HAND;
         }
         this.itemType = pojo.itemType != null ? pojo.itemType : "item";
+        this.length = pojo.length;
         this.variants.clear();
         for (BaseInstrumentDataPojo.VariantPojo variantPojo : pojo.variants) {
             variants.add(new Variant(variantPojo.name, variantPojo.loop, variantPojo.keyStart, variantPojo.keyEnd));
@@ -122,6 +124,10 @@ public abstract class BaseInstrumentData {
 
     public InteractionHand getPlayHand() {
         return playHand;
+    }
+
+    public double getLength() {
+        return length;
     }
 
     public String getItemType() {

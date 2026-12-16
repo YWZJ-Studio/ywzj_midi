@@ -47,6 +47,9 @@ public class BaseInstrumentDataPojo {
     @SerializedName("item_type")
     public String itemType = "item";
 
+    @SerializedName("length")
+    public double length = 1.0;
+
     public static class VariantPojo {
         @SerializedName("name")
         public String name = "raw";

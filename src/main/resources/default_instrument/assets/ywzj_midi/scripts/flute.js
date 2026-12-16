@@ -1,3 +1,9 @@
+function onNoteOff(context) {
+    if (!context.hasNotes()) {
+        context.stop(180)
+    }
+}
+
 function getPlayPose(context) {
     var builder = createPoseBuilder()
     builder.setLeftArm(-2.0, 1.2, 0, 1.5, 4.5, -3.0)
@@ -6,8 +12,9 @@ function getPlayPose(context) {
 }
 
 function getHoldPose(context) {
-    if (!context.isMainHand()) return null
-    var builder = createPoseBuilder()
+    if (!context.isMainHand()) {
+        return null
+    }    var builder = createPoseBuilder()
     builder.setRightArmRotation(-0.6, null, null)
     return builder
 }

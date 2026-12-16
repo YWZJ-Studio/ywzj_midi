@@ -12,8 +12,15 @@ function noteToSlide(note) {
     }
 }
 
+function onNoteOff(context) {
+    if (!context.hasNotes()) {
+        context.stop(180)
+    }
+}
+
 function getPlayPose(context) {
     var note = context.getNote()
+    context.setPoseNote(note)
     var slide = noteToSlide(note)
 
     var builder = createPoseBuilder()
@@ -24,8 +31,9 @@ function getPlayPose(context) {
 }
 
 function getHoldPose(context) {
-    if (!context.isOffHand()) return null
-    var builder = createPoseBuilder()
+    if (!context.isOffHand()) {
+        return null
+    }    var builder = createPoseBuilder()
     builder.setLeftArm(-1.0, 0.5, 0, null, 4.0, null)
     builder.setRightArm(-1.0, -0.5, 0, null, 4.0, null)
     return builder

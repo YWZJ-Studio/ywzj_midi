@@ -3,6 +3,10 @@
   "model": "ywzj_midi:instrument/viola",
   "texture": "ywzj_midi:textures/instrument/viola.png",
   "display": {
+    "rack": {
+      "rotation": [-90, 180, 0],
+      "translation": [-0.0025, -0.48494, 0.34]
+    },
     "third_person_right_hand": {
       "rotation": [-21.25, 0, 0],
       "translation": [-0.01562, 0.15625, -0.40625],

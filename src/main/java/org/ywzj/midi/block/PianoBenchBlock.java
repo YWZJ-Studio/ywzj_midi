@@ -10,17 +10,16 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
-import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import org.joml.Vector3d;
 import org.ywzj.midi.entity.SeatEntity;
 
 public class PianoBenchBlock extends HorizontalBlock {
 
-    private static final VoxelShape SHAPE_NORTH = Shapes.box(0.62, 0.1, 0.2, 1.44, 0.6, 0.75);
-    private static final VoxelShape SHAPE_SOUTH = Shapes.box(-0.44, 0.1, 0.25, 0.38, 0.6, 0.8);
-    private static final VoxelShape SHAPE_EAST = Shapes.box(0.25, 0.1, 0.62, 0.8, 0.6, 1.44);
-    private static final VoxelShape SHAPE_WEST = Shapes.box(0.2, 0.1, -0.44, 0.75, 0.6, 0.38);
+    private static final VoxelShape SHAPE_NORTH = box(8.5, 0, 3.25, 23.5, 9.5, 12.75);
+    private static final VoxelShape SHAPE_SOUTH = box(-7.5, 0, 3.25, 7.5, 9.5, 12.75);
+    private static final VoxelShape SHAPE_EAST = box(3.25, 0, 8.5, 12.75, 9.5, 23.5);
+    private static final VoxelShape SHAPE_WEST = box(3.25, 0, -7.5, 12.75, 9.5, 7.5);
 
     public PianoBenchBlock(Properties properties) {
         super(properties);

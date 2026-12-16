@@ -3,6 +3,10 @@
   "model": "ywzj_midi:instrument/clarinet",
   "texture": "ywzj_midi:textures/block/orchestra.png",
   "display": {
+    "rack": {
+      "rotation": [90, 0, 0],
+      "translation": [0.03981, -0.33742, 0.13672]
+    },
     "third_person_right_hand": {
       "rotation": [37.36965, 160.3508, 11.18226],
       "translation": [-0.0625, 0.01562, -0.04688],

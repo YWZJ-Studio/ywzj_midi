@@ -40,12 +40,9 @@ public class HumanoidModelMixin {
     private void setupAnim(LivingEntity livingEntity, float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch, CallbackInfo ci) {
         if (livingEntity instanceof Player || livingEntity instanceof FakePlayerEntity) {
             this.setHoldPose(livingEntity);
-            PoseManager.PlayPose newPose = PoseManager.poll(livingEntity.getUUID());
-            PoseManager.PlayPose cachePose = PoseManager.getCache(livingEntity.getUUID());
-            if (newPose != null) {
-                this.setPose(newPose);
-            } else if (cachePose != null) {
-                this.setPose(cachePose);
+            PoseManager.PlayPose pose = PoseManager.getCache(livingEntity.getUUID());
+            if (pose != null) {
+                this.setPose(pose);
             }
         }
     }

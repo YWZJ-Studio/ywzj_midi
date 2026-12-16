@@ -3,6 +3,10 @@
   "model": "ywzj_midi:instrument/trombone",
   "texture": "ywzj_midi:textures/block/orchestra.png",
   "display": {
+    "rack": {
+      "rotation": [90, 12, 0],
+      "translation": [0.07026, -1.26286, 0.19564]
+    },
     "third_person_right_hand": {
       "rotation": [0, 180, 90],
       "translation": [0.20312, 0.25, 0.25],

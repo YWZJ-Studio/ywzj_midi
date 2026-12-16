@@ -3,6 +3,10 @@
   "model": "ywzj_midi:instrument/flute",
   "texture": "ywzj_midi:textures/block/orchestra.png",
   "display": {
+    "rack": {
+      "rotation": [90, 0, 0],
+      "translation": [0.03653, -0.37306, 0.14175]
+    },
     "third_person_right_hand": {
       "rotation": [34.52956, 130.55616, -2.79884],
       "translation": [-0.23438, 0.03125, 0.10938],

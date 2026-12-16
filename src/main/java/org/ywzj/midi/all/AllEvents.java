@@ -17,6 +17,7 @@ import net.minecraftforge.fml.common.Mod;
 import org.ywzj.midi.YwzjMidi;
 import org.ywzj.midi.audio.ServerSoundManager;
 import org.ywzj.midi.client.render.block.BedrockInstrumentBlockRenderer;
+import org.ywzj.midi.client.render.block.InstrumentRackBlockRenderer;
 import org.ywzj.midi.client.resource.ClientAssetsManager;
 import org.ywzj.midi.entity.InstrumentEntity;
 import org.ywzj.midi.item.MusicPlayerItem;
@@ -84,6 +85,7 @@ public class AllEvents {
         @SubscribeEvent
         public static void onRegisterRenderers(EntityRenderersEvent.RegisterRenderers event) {
             event.registerBlockEntityRenderer(AllBlockEntities.NOTE_BLOCK_ENTITY.get(), context -> new BedrockInstrumentBlockRenderer<>());
+            event.registerBlockEntityRenderer(AllBlockEntities.INSTRUMENT_RACK_BLOCK_ENTITY.get(), InstrumentRackBlockRenderer::new);
         }
 
         @SubscribeEvent

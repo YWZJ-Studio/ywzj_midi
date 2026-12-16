@@ -5,7 +5,6 @@ import com.github.mcmodderanchor.simplebedrockmodel.v1.common.model.BedrockCube;
 import com.github.mcmodderanchor.simplebedrockmodel.v1.common.model.BedrockModel;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
-import org.joml.Intersectionf;
 import org.joml.Matrix4f;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
@@ -95,17 +94,6 @@ public record OBB(Vector3f center, Vector3f extents, Quaternionf rotation) {
         return new AABB(minX, minY, minZ, maxX, maxY, maxZ);
     }
 
-    public static boolean isColliding(OBB obb, AABB box) {
-        return isColliding(obb, fromAABB(box));
-    }
-
-    public static boolean isColliding(OBB obb, OBB other) {
-        Vector3f[] axes = obb.getAxes();
-        Vector3f[] otherAxes = other.getAxes();
-        return Intersectionf.testObOb(obb.center, axes[0], axes[1], axes[2], obb.extents,
-                other.center, otherAxes[0], otherAxes[1], otherAxes[2], other.extents);
-    }
-
     /** 从 OBB 指向 AABB 的最小平移向量；无碰撞时返回零向量。 */
     public Vector3f calculateMTV(AABB box) {
         return calculateMTV(box, false);
@@ -134,14 +122,18 @@ public record OBB(Vector3f center, Vector3f extents, Quaternionf rotation) {
         float minOverlap = Float.MAX_VALUE;
         Vector3f mtvAxis = new Vector3f();
         for (Vector3f axis : testAxes) {
-            if (axis.lengthSquared() < 1e-6f) continue;
+            if (axis.lengthSquared() < 1e-6f) {
+                continue;
+            }
             axis.normalize();
             float r1 = Math.abs(axis.x) * aabbExtents.x + Math.abs(axis.y) * aabbExtents.y + Math.abs(axis.z) * aabbExtents.z;
             float r2 = Math.abs(axis.dot(axesOBB[0])) * extents.x
                     + Math.abs(axis.dot(axesOBB[1])) * extents.y + Math.abs(axis.dot(axesOBB[2])) * extents.z;
             float distance = Math.abs(new Vector3f(aabbCenter).sub(center).dot(axis));
             float overlap = r1 + r2 - distance;
-            if (overlap <= 0) return new Vector3f();
+            if (overlap <= 0) {
+                return new Vector3f();
+            }
             if ((!horizontalOnly || Math.abs(axis.y) < 1e-5f) && overlap < minOverlap) {
                 minOverlap = overlap;
                 mtvAxis.set(axis);

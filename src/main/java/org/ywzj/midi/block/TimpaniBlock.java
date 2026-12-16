@@ -18,9 +18,6 @@ import org.ywzj.midi.audio.NotePlayer;
 import org.ywzj.midi.blockentity.TimpaniBlockEntity;
 import org.ywzj.midi.gui.ScreenManager;
 import org.ywzj.midi.item.InstrumentToolItem;
-import org.ywzj.midi.pose.action.TimpaniPlayPose;
-
-import java.util.UUID;
 
 public class TimpaniBlock extends BedrockInstrumentBlock {
 
@@ -40,8 +37,7 @@ public class TimpaniBlock extends BedrockInstrumentBlock {
 
     @Override
     public InteractionResult use(BlockState state, Level world, BlockPos pos, Player player, InteractionHand hand, BlockHitResult ray) {
-        if (!world.isClientSide || hand != InteractionHand.MAIN_HAND
-                || !(world.getBlockEntity(pos) instanceof TimpaniBlockEntity timpani)) {
+        if (!world.isClientSide || hand != InteractionHand.MAIN_HAND || !(world.getBlockEntity(pos) instanceof TimpaniBlockEntity timpani)) {
             return InteractionResult.PASS;
         }
         if (player.isCrouching()) {
@@ -49,12 +45,7 @@ public class TimpaniBlock extends BedrockInstrumentBlock {
         } else {
             var instrument = AllInstruments.fromId(YwzjMidi.modLocation("timpani"));
             if (InstrumentToolItem.matches(player.getItemInHand(hand), instrument)) {
-                if (timpani.timpaniPlayPose == null) {
-                    timpani.timpaniPlayPose = new TimpaniPlayPose(player);
-                }
-                timpani.timpaniPlayPose.hit(timpani.note);
-                NotePlayer.playNote(UUID.randomUUID(), new Vec3(pos.getX(), pos.getY(), pos.getZ()), instrument,
-                        0, timpani.note, 127, 0, player);
+                NotePlayer.hit(new Vec3(pos.getX(), pos.getY(), pos.getZ()), instrument, timpani.note, player);
             }
         }
         return InteractionResult.PASS;

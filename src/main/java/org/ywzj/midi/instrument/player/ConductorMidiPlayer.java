@@ -21,8 +21,7 @@ public class ConductorMidiPlayer extends WaterfallPlayer {
         if (conductorScreen.needConductor) {
             updateConductorPose(conductorPose);
         } else {
-            conductorPose.pause(true);
-            conductorPose.setLookAtPlayer(null);
+            conductorPose.pause();
         }
     }
 

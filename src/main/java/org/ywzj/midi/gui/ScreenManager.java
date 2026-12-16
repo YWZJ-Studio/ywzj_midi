@@ -9,6 +9,7 @@ import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
 import org.ywzj.midi.all.AllInstruments;
 import org.ywzj.midi.blockentity.AABlockEntity;
+import org.ywzj.midi.blockentity.InstrumentRackBlockEntity;
 import org.ywzj.midi.blockentity.PianoBlockEntity;
 import org.ywzj.midi.blockentity.TimpaniBlockEntity;
 import org.ywzj.midi.entity.FakePlayerEntity;
@@ -30,12 +31,18 @@ public class ScreenManager {
     private static final HashMap<UUID, MidiInstrumentScreen> entityInstrumentScreens = new HashMap<>();
     private static final HashMap<UUID, ServerMidiScreen> fakePlayerConductorScreens = new HashMap<>();
 
+    public static void openRackScreen(InstrumentRackBlockEntity rack, int slot) {
+        Minecraft.getInstance().setScreen(new InstrumentRackScreen(rack, slot));
+    }
+
     public static void openBatonScreen() {
         Minecraft.getInstance().tell(() -> Minecraft.getInstance().setScreen(CONDUCTOR_SCREEN));
     }
 
     public static void openPianoScreen(BlockPos pos, Instrument instrument, PianoBlockEntity pianoBlockEntity) {
-        if (!checkDistance(pos, 3)) return;
+        if (!checkDistance(pos, 3)) {
+            return;
+        }
         if (pianoBlockEntity.clavichordScreen == null) {
             pianoBlockEntity.clavichordScreen = new ClavichordScreen(instrument, pos, ComponentUtils.translatable("ui.ywzj_midi.piano"));
         }
@@ -111,7 +118,9 @@ public class ScreenManager {
     }
 
     public static void openSpeakerScreen(BlockPos pos, MusicPlayerScreen musicPlayerScreen) {
-        if (!checkDistance(pos, 2)) return;
+        if (!checkDistance(pos, 2)) {
+            return;
+        }
         Minecraft.getInstance().tell(() -> Minecraft.getInstance().setScreen(musicPlayerScreen));
     }
 

@@ -1,0 +1,402 @@
+{
+  "textures": {
+    "chair": "ywzj_midi:block/orchestra_chair_block",
+    "particle": "#chair"
+  },
+  "elements": [
+    {
+      "name": "Steel leg",
+      "from": [3.3125, -0.375, 5.3125],
+      "to": [3.6875, 7.625, 5.6875],
+      "rotation": {
+        "axis": "x",
+        "angle": 22.5,
+        "origin": [3.5, 7.5, 5.5]
+      },
+      "faces": {
+        "north": {"uv": [15, 0, 16, 8], "texture": "#chair"},
+        "east": {"uv": [15, 0, 16, 8], "texture": "#chair"},
+        "south": {"uv": [15, 0, 16, 8], "texture": "#chair"},
+        "west": {"uv": [15, 0, 16, 8], "texture": "#chair"},
+        "up": {"uv": [9, 10, 10, 11], "texture": "#chair"},
+        "down": {"uv": [9, 10, 10, 11], "texture": "#chair"}
+      }
+    },
+    {
+      "name": "Rubber foot",
+      "from": [3.25, 0, 2.2495],
+      "to": [3.75, 0.46, 2.8745],
+      "faces": {
+        "north": {"uv": [9, 10, 10, 11], "texture": "#chair"},
+        "east": {"uv": [9, 10, 10, 11], "texture": "#chair"},
+        "south": {"uv": [9, 10, 10, 11], "texture": "#chair"},
+        "west": {"uv": [9, 10, 10, 11], "texture": "#chair"},
+        "up": {"uv": [9, 11, 10, 12], "texture": "#chair"},
+        "down": {"uv": [9, 11, 10, 12], "texture": "#chair"}
+      }
+    },
+    {
+      "name": "Steel leg",
+      "from": [3.3125, -0.375, 10.3125],
+      "to": [3.6875, 7.625, 10.6875],
+      "rotation": {
+        "axis": "x",
+        "angle": -22.5,
+        "origin": [3.5, 7.5, 10.5]
+      },
+      "faces": {
+        "north": {"uv": [15, 0, 16, 8], "texture": "#chair"},
+        "east": {"uv": [15, 0, 16, 8], "texture": "#chair"},
+        "south": {"uv": [15, 0, 16, 8], "texture": "#chair"},
+        "west": {"uv": [15, 0, 16, 8], "texture": "#chair"},
+        "up": {"uv": [9, 10, 10, 11], "texture": "#chair"},
+        "down": {"uv": [9, 10, 10, 11], "texture": "#chair"}
+      }
+    },
+    {
+      "name": "Rubber foot",
+      "from": [3.25, 0, 13.1255],
+      "to": [3.75, 0.46, 13.7505],
+      "faces": {
+        "north": {"uv": [9, 10, 10, 11], "texture": "#chair"},
+        "east": {"uv": [9, 10, 10, 11], "texture": "#chair"},
+        "south": {"uv": [9, 10, 10, 11], "texture": "#chair"},
+        "west": {"uv": [9, 10, 10, 11], "texture": "#chair"},
+        "up": {"uv": [9, 11, 10, 12], "texture": "#chair"},
+        "down": {"uv": [9, 11, 10, 12], "texture": "#chair"}
+      }
+    },
+    {
+      "name": "Side rail",
+      "from": [3.275, 7.375, 4.25],
+      "to": [3.725, 7.8125, 11.8125],
+      "faces": {
+        "east": {"uv": [9, 12, 16, 13], "texture": "#chair"},
+        "west": {"uv": [9, 12, 16, 13], "texture": "#chair"},
+        "up": {"uv": [9, 12, 16, 13], "texture": "#chair", "rotation": 90},
+        "down": {"uv": [9, 12, 16, 13], "texture": "#chair", "rotation": 90},
+        "north": {"uv": [13, 13, 14, 14], "texture": "#chair"},
+        "south": {"uv": [13, 13, 14, 14], "texture": "#chair"}
+      }
+    },
+    {
+      "name": "Rear upright",
+      "from": [3.78, 7.375, 3.91],
+      "to": [4.1, 15.65, 4.23],
+      "rotation": {
+        "axis": "x",
+        "angle": -22.5,
+        "origin": [8, 8, 4.25]
+      },
+      "faces": {
+        "north": {"uv": [15, 0, 16, 8], "texture": "#chair"},
+        "east": {"uv": [15, 0, 16, 8], "texture": "#chair"},
+        "south": {"uv": [15, 0, 16, 8], "texture": "#chair"},
+        "west": {"uv": [15, 0, 16, 8], "texture": "#chair"},
+        "up": {"uv": [9, 10, 10, 11], "texture": "#chair"},
+        "down": {"uv": [9, 10, 10, 11], "texture": "#chair"}
+      }
+    },
+    {
+      "name": "Seat bracket",
+      "from": [3.325, 7.4, 4.18],
+      "to": [4.175, 7.75, 5.15],
+      "faces": {
+        "north": {"uv": [13, 13, 14, 14], "texture": "#chair"},
+        "east": {"uv": [13, 13, 14, 14], "texture": "#chair"},
+        "south": {"uv": [13, 13, 14, 14], "texture": "#chair"},
+        "west": {"uv": [13, 13, 14, 14], "texture": "#chair"},
+        "up": {"uv": [9, 10, 10, 11], "texture": "#chair"},
+        "down": {"uv": [9, 10, 10, 11], "texture": "#chair"}
+      }
+    },
+    {
+      "name": "Steel leg",
+      "from": [12.3125, -0.375, 5.3125],
+      "to": [12.6875, 7.625, 5.6875],
+      "rotation": {
+        "axis": "x",
+        "angle": 22.5,
+        "origin": [12.5, 7.5, 5.5]
+      },
+      "faces": {
+        "north": {"uv": [15, 0, 16, 8], "texture": "#chair"},
+        "east": {"uv": [15, 0, 16, 8], "texture": "#chair"},
+        "south": {"uv": [15, 0, 16, 8], "texture": "#chair"},
+        "west": {"uv": [15, 0, 16, 8], "texture": "#chair"},
+        "up": {"uv": [9, 10, 10, 11], "texture": "#chair"},
+        "down": {"uv": [9, 10, 10, 11], "texture": "#chair"}
+      }
+    },
+    {
+      "name": "Rubber foot",
+      "from": [12.25, 0, 2.2495],
+      "to": [12.75, 0.46, 2.8745],
+      "faces": {
+        "north": {"uv": [9, 10, 10, 11], "texture": "#chair"},
+        "east": {"uv": [9, 10, 10, 11], "texture": "#chair"},
+        "south": {"uv": [9, 10, 10, 11], "texture": "#chair"},
+        "west": {"uv": [9, 10, 10, 11], "texture": "#chair"},
+        "up": {"uv": [9, 11, 10, 12], "texture": "#chair"},
+        "down": {"uv": [9, 11, 10, 12], "texture": "#chair"}
+      }
+    },
+    {
+      "name": "Steel leg",
+      "from": [12.3125, -0.375, 10.3125],
+      "to": [12.6875, 7.625, 10.6875],
+      "rotation": {
+        "axis": "x",
+        "angle": -22.5,
+        "origin": [12.5, 7.5, 10.5]
+      },
+      "faces": {
+        "north": {"uv": [15, 0, 16, 8], "texture": "#chair"},
+        "east": {"uv": [15, 0, 16, 8], "texture": "#chair"},
+        "south": {"uv": [15, 0, 16, 8], "texture": "#chair"},
+        "west": {"uv": [15, 0, 16, 8], "texture": "#chair"},
+        "up": {"uv": [9, 10, 10, 11], "texture": "#chair"},
+        "down": {"uv": [9, 10, 10, 11], "texture": "#chair"}
+      }
+    },
+    {
+      "name": "Rubber foot",
+      "from": [12.25, 0, 13.1255],
+      "to": [12.75, 0.46, 13.7505],
+      "faces": {
+        "north": {"uv": [9, 10, 10, 11], "texture": "#chair"},
+        "east": {"uv": [9, 10, 10, 11], "texture": "#chair"},
+        "south": {"uv": [9, 10, 10, 11], "texture": "#chair"},
+        "west": {"uv": [9, 10, 10, 11], "texture": "#chair"},
+        "up": {"uv": [9, 11, 10, 12], "texture": "#chair"},
+        "down": {"uv": [9, 11, 10, 12], "texture": "#chair"}
+      }
+    },
+    {
+      "name": "Side rail",
+      "from": [12.275, 7.375, 4.25],
+      "to": [12.725, 7.8125, 11.8125],
+      "faces": {
+        "east": {"uv": [9, 12, 16, 13], "texture": "#chair"},
+        "west": {"uv": [9, 12, 16, 13], "texture": "#chair"},
+        "up": {"uv": [9, 12, 16, 13], "texture": "#chair", "rotation": 90},
+        "down": {"uv": [9, 12, 16, 13], "texture": "#chair", "rotation": 90},
+        "north": {"uv": [13, 13, 14, 14], "texture": "#chair"},
+        "south": {"uv": [13, 13, 14, 14], "texture": "#chair"}
+      }
+    },
+    {
+      "name": "Rear upright",
+      "from": [11.9, 7.375, 3.91],
+      "to": [12.22, 15.65, 4.23],
+      "rotation": {
+        "axis": "x",
+        "angle": -22.5,
+        "origin": [8, 8, 4.25]
+      },
+      "faces": {
+        "north": {"uv": [15, 0, 16, 8], "texture": "#chair"},
+        "east": {"uv": [15, 0, 16, 8], "texture": "#chair"},
+        "south": {"uv": [15, 0, 16, 8], "texture": "#chair"},
+        "west": {"uv": [15, 0, 16, 8], "texture": "#chair"},
+        "up": {"uv": [9, 10, 10, 11], "texture": "#chair"},
+        "down": {"uv": [9, 10, 10, 11], "texture": "#chair"}
+      }
+    },
+    {
+      "name": "Seat bracket",
+      "from": [11.825, 7.4, 4.18],
+      "to": [12.675, 7.75, 5.15],
+      "faces": {
+        "north": {"uv": [13, 13, 14, 14], "texture": "#chair"},
+        "east": {"uv": [13, 13, 14, 14], "texture": "#chair"},
+        "south": {"uv": [13, 13, 14, 14], "texture": "#chair"},
+        "west": {"uv": [13, 13, 14, 14], "texture": "#chair"},
+        "up": {"uv": [9, 10, 10, 11], "texture": "#chair"},
+        "down": {"uv": [9, 10, 10, 11], "texture": "#chair"}
+      }
+    },
+    {
+      "name": "Seat pan",
+      "from": [3.625, 7.625, 4.125],
+      "to": [12.375, 7.9375, 12.375],
+      "faces": {
+        "north": {"uv": [9, 10, 16, 11], "texture": "#chair"},
+        "east": {"uv": [9, 10, 16, 11], "texture": "#chair"},
+        "south": {"uv": [9, 10, 16, 11], "texture": "#chair"},
+        "west": {"uv": [9, 10, 16, 11], "texture": "#chair"},
+        "down": {"uv": [9, 9, 16, 16], "texture": "#chair"}
+      }
+    },
+    {
+      "name": "Binding",
+      "from": [3.5, 7.9375, 4],
+      "to": [12.5, 8.0625, 12.5],
+      "faces": {
+        "north": {"uv": [0, 15, 9, 16], "texture": "#chair"},
+        "east": {"uv": [0, 15, 9, 16], "texture": "#chair"},
+        "south": {"uv": [0, 15, 9, 16], "texture": "#chair"},
+        "west": {"uv": [0, 15, 9, 16], "texture": "#chair"},
+        "down": {"uv": [9, 9, 16, 16], "texture": "#chair"},
+        "up": {"uv": [9, 9, 16, 16], "texture": "#chair"}
+      }
+    },
+    {
+      "name": "Seat pad",
+      "from": [3.375, 8.0625, 4.25],
+      "to": [12.625, 8.8125, 12.25],
+      "faces": {
+        "north": {"uv": [0, 14, 9, 15], "texture": "#chair"},
+        "south": {"uv": [0, 14, 9, 15], "texture": "#chair"},
+        "east": {"uv": [0, 14, 9, 15], "texture": "#chair"},
+        "west": {"uv": [0, 14, 9, 15], "texture": "#chair"},
+        "up": {"uv": [0, 0, 9, 8], "texture": "#chair"},
+        "down": {"uv": [9, 10, 16, 12], "texture": "#chair"}
+      }
+    },
+    {
+      "name": "Seat roll",
+      "from": [3.75, 8.0625, 3.875],
+      "to": [12.25, 8.8125, 4.25],
+      "faces": {
+        "north": {"uv": [0, 14, 9, 15], "texture": "#chair"},
+        "east": {"uv": [0, 14, 1, 15], "texture": "#chair"},
+        "south": {"uv": [0, 14, 9, 15], "texture": "#chair"},
+        "west": {"uv": [0, 14, 1, 15], "texture": "#chair"},
+        "up": {"uv": [0, 0, 9, 1], "texture": "#chair"},
+        "down": {"uv": [0, 15, 9, 16], "texture": "#chair"}
+      }
+    },
+    {
+      "name": "Seat roll",
+      "from": [3.75, 8.0625, 12.25],
+      "to": [12.25, 8.8125, 12.625],
+      "faces": {
+        "north": {"uv": [0, 14, 9, 15], "texture": "#chair"},
+        "east": {"uv": [0, 14, 1, 15], "texture": "#chair"},
+        "south": {"uv": [0, 14, 9, 15], "texture": "#chair"},
+        "west": {"uv": [0, 14, 1, 15], "texture": "#chair"},
+        "up": {"uv": [0, 7, 9, 8], "texture": "#chair"},
+        "down": {"uv": [0, 15, 9, 16], "texture": "#chair"}
+      }
+    },
+    {
+      "name": "Seat cushion",
+      "from": [3.625, 8.8125, 4.25],
+      "to": [12.375, 9, 12.25],
+      "faces": {
+        "north": {"uv": [0, 14, 9, 15], "texture": "#chair"},
+        "east": {"uv": [0, 14, 9, 15], "texture": "#chair"},
+        "south": {"uv": [0, 14, 9, 15], "texture": "#chair"},
+        "west": {"uv": [0, 14, 9, 15], "texture": "#chair"},
+        "up": {"uv": [0, 0, 9, 8], "texture": "#chair"}
+      }
+    },
+    {
+      "name": "Back shell",
+      "from": [3.625, 10.125, 4],
+      "to": [12.375, 15.875, 4.375],
+      "rotation": {
+        "axis": "x",
+        "angle": -22.5,
+        "origin": [8, 8, 4.25]
+      },
+      "faces": {
+        "north": {"uv": [9, 0, 15, 9], "texture": "#chair", "rotation": 90},
+        "south": {"uv": [9, 10, 16, 11], "texture": "#chair"},
+        "east": {"uv": [9, 9, 15, 10], "texture": "#chair", "rotation": 90},
+        "west": {"uv": [9, 9, 15, 10], "texture": "#chair", "rotation": 90},
+        "up": {"uv": [0, 15, 9, 16], "texture": "#chair"},
+        "down": {"uv": [0, 15, 9, 16], "texture": "#chair"}
+      }
+    },
+    {
+      "name": "Backrest",
+      "from": [3.5, 10.1875, 4.375],
+      "to": [12.5, 15.875, 5.1875],
+      "rotation": {
+        "axis": "x",
+        "angle": -22.5,
+        "origin": [8, 8, 4.25]
+      },
+      "faces": {
+        "south": {"uv": [0, 8, 9, 14], "texture": "#chair"},
+        "north": {"uv": [9, 10, 16, 11], "texture": "#chair"},
+        "east": {"uv": [9, 9, 15, 10], "texture": "#chair", "rotation": 90},
+        "west": {"uv": [9, 9, 15, 10], "texture": "#chair", "rotation": 90},
+        "up": {"uv": [0, 15, 9, 16], "texture": "#chair"},
+        "down": {"uv": [0, 15, 9, 16], "texture": "#chair"}
+      }
+    },
+    {
+      "name": "Rounded top",
+      "from": [3.875, 15.875, 4.125],
+      "to": [12.125, 16.25, 5.0625],
+      "rotation": {
+        "axis": "x",
+        "angle": -22.5,
+        "origin": [8, 8, 4.25]
+      },
+      "faces": {
+        "south": {"uv": [9, 14, 16, 15], "texture": "#chair"},
+        "north": {"uv": [0, 15, 9, 16], "texture": "#chair"},
+        "east": {"uv": [13, 13, 14, 14], "texture": "#chair"},
+        "west": {"uv": [13, 13, 14, 14], "texture": "#chair"},
+        "up": {"uv": [0, 14, 9, 15], "texture": "#chair"},
+        "down": {"uv": [9, 10, 16, 11], "texture": "#chair"}
+      }
+    },
+    {
+      "name": "Lower edge",
+      "from": [3.875, 9.875, 4.125],
+      "to": [12.125, 10.1875, 5.0625],
+      "rotation": {
+        "axis": "x",
+        "angle": -22.5,
+        "origin": [8, 8, 4.25]
+      },
+      "faces": {
+        "south": {"uv": [9, 15, 16, 16], "texture": "#chair"},
+        "north": {"uv": [0, 15, 9, 16], "texture": "#chair"},
+        "east": {"uv": [9, 10, 10, 11], "texture": "#chair"},
+        "west": {"uv": [9, 10, 10, 11], "texture": "#chair"},
+        "down": {"uv": [0, 15, 9, 16], "texture": "#chair"},
+        "up": {"uv": [9, 10, 16, 11], "texture": "#chair"}
+      }
+    }
+  ],
+  "display": {
+    "thirdperson_righthand": {
+      "translation": [0, 2, 0],
+      "scale": [0.5, 0.5, 0.5]
+    },
+    "thirdperson_lefthand": {
+      "translation": [0, 2, 0],
+      "scale": [0.5, 0.5, 0.5]
+    },
+    "firstperson_righthand": {
+      "rotation": [0, 25, 0],
+      "scale": [0.64, 0.64, 0.64]
+    },
+    "firstperson_lefthand": {
+      "rotation": [0, 25, 0],
+      "scale": [0.64, 0.64, 0.64]
+    },
+    "ground": {
+      "translation": [0, 3, 0],
+      "scale": [0.45, 0.45, 0.45]
+    },
+    "gui": {
+      "rotation": [24, 32, 0],
+      "translation": [0, 0.1, 0],
+      "scale": [0.81, 0.81, 0.81]
+    },
+    "head": {
+      "translation": [0, 13, 0]
+    },
+    "fixed": {
+      "rotation": [0, 180, 0],
+      "scale": [0.78, 0.78, 0.78]
+    }
+  }
+}

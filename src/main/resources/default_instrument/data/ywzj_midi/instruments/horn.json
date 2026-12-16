@@ -7,6 +7,7 @@
   "key_end": "g5",
   "family": "brass",
   "item_type": "item",
+  "length": 1.033,
   "variants": [
     {"name": "raw", "loop": false, "key_start": "c2", "key_end": "g5"}
   ]

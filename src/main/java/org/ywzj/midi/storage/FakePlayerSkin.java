@@ -44,6 +44,14 @@ public class FakePlayerSkin {
     public static void handle(String name, String skinUrl) {
         try {
             if (!skinUrl.startsWith("http")) {
+                // 单人存档可通过自带的资源包 resources.zip 提供皮肤。
+                ResourceLocation skin = ResourceLocation.tryParse(skinUrl);
+                if (skin != null && skin.getPath().startsWith("textures/skins/") && skin.getPath().endsWith(".png")
+                        && Minecraft.getInstance().getResourceManager().getResource(skin).isPresent()) {
+                    SKINS.put(name, skin);
+                } else {
+                    SKINS.remove(name);
+                }
                 return;
             }
             String fileName = skinUrl.hashCode() + ".png";

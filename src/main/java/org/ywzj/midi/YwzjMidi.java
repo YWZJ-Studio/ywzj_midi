@@ -23,7 +23,7 @@ import org.ywzj.midi.resource.InstrumentPackLoader;
 public class YwzjMidi {
 
     public static final String MOD_ID = "ywzj_midi";
-    public static final String PROTOCOL = "1.8";
+    public static final String PROTOCOL = "2.0";
     public static final String CHANNEL = "ywzj_midi_channel";
     public static final Logger LOGGER = LogManager.getLogger(YwzjMidi.class);
 
@@ -62,11 +62,6 @@ public class YwzjMidi {
     @SuppressWarnings("removal")
     public static ResourceLocation modLocation(String name) {
         return new ResourceLocation(MOD_ID, name);
-    }
-
-    @SuppressWarnings("removal")
-    public static ResourceLocation resourceLocation(String location) {
-        return new ResourceLocation(location);
     }
 
     @SuppressWarnings("removal")

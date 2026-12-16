@@ -7,6 +7,7 @@
   "key_end": "f6",
   "family": "string",
   "item_type": "item",
+  "length": 1.002,
   "tool": "viola_bow",
   "tool_hand": "main_hand",
   "play_hand": "off_hand",

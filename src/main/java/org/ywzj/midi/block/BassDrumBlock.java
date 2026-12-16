@@ -16,9 +16,6 @@ import org.ywzj.midi.YwzjMidi;
 import org.ywzj.midi.all.AllInstruments;
 import org.ywzj.midi.audio.NotePlayer;
 import org.ywzj.midi.item.InstrumentToolItem;
-import org.ywzj.midi.pose.action.BassDrumPlayPose;
-
-import java.util.UUID;
 
 public class BassDrumBlock extends BedrockInstrumentBlock {
 
@@ -26,7 +23,6 @@ public class BassDrumBlock extends BedrockInstrumentBlock {
     private static final VoxelShape SHAPE_SOUTH = Shapes.box(-0.08, 0.01, 0, 1.08, 1.55, 1);
     private static final VoxelShape SHAPE_EAST = Shapes.box(0, 0.01, -0.08, 1, 1.55, 1.08);
     private static final VoxelShape SHAPE_WEST = Shapes.box(0, 0.01, -0.08, 1, 1.55, 1.08);
-    private static BassDrumPlayPose bassDrumPlayPose;
 
     public BassDrumBlock(Properties properties) {
         super(properties);
@@ -37,11 +33,7 @@ public class BassDrumBlock extends BedrockInstrumentBlock {
         if (world.isClientSide && hand.equals(InteractionHand.MAIN_HAND)) {
             var bassDrum = AllInstruments.fromId(YwzjMidi.modLocation("bass_drum"));
             if (InstrumentToolItem.matches(player.getItemInHand(hand), bassDrum)) {
-                if (bassDrumPlayPose == null) {
-                    bassDrumPlayPose = new BassDrumPlayPose(player);
-                }
-                bassDrumPlayPose.hit();
-                NotePlayer.playNote(UUID.randomUUID(), new Vec3(pos.getX(), pos.getY(), pos.getZ()), bassDrum, 0, 36, 127, 0, player);
+                NotePlayer.hit(new Vec3(pos.getX(), pos.getY(), pos.getZ()), bassDrum, 36, player);
             }
         }
         return InteractionResult.PASS;

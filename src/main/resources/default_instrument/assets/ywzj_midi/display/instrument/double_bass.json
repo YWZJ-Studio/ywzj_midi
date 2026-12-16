@@ -3,6 +3,10 @@
   "model": "ywzj_midi:instrument/double_bass",
   "texture": "ywzj_midi:textures/instrument/double_bass.png",
   "display": {
+    "rack": {
+      "rotation": [-90, 180, 0],
+      "translation": [-0.00625, -1.30354, 0.475]
+    },
     "third_person_right_hand": {
       "rotation": [-21.25, 0, 0],
       "translation": [-0.01562, 0.40625, -0.28125],

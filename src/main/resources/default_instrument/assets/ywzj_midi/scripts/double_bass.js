@@ -1,4 +1,22 @@
 var PULL_PUSH_STEPS = 21
+var PIZZ_FRAMES = 7
+
+function onNoteOn(context) {
+    if (context.getInt("variantId", 0) === 0) {
+        if (!context.isLooping()) {
+            context.loop(50)
+        }
+    } else {
+        context.play(PIZZ_FRAMES, 17, 180)
+    }
+}
+
+function onNoteOff(context) {
+    // 拨弦动作自然结束，拉弓在最后一个音松开时停下。
+    if (context.isLooping() && !context.hasNotes()) {
+        context.stop(180)
+    }
+}
 
 function getPlayPose(context) {
     var variantId = context.getInt("variantId", 0)
@@ -36,10 +54,7 @@ function getPlayPose(context) {
         )
         return bowBuilder
     } else {
-        var pizzStepVal = context.getInt("pizzStep", 0)
-        context.setInt("pizzStep", Math.min(pizzStepVal + 1, 6))
-
-        var pizzRot = pizzStepVal * 0.04
+        var pizzRot = 0.24 * context.getFrame() / Math.max(1, PIZZ_FRAMES - 1)
         var pizzBuilder = createPoseBuilder()
         pizzBuilder.setLeftArmPosition(null, null, 2.3)
         pizzBuilder.setRightArm(
@@ -51,8 +66,9 @@ function getPlayPose(context) {
 }
 
 function getHoldPose(context) {
-    if (!context.isOffHand()) return null
-    var holdBuilder = createPoseBuilder()
+    if (!context.isOffHand()) {
+        return null
+    }    var holdBuilder = createPoseBuilder()
     holdBuilder.setLeftArm(-2.0, 0, 0.1, 3.2, null, 1.0)
     return holdBuilder
 }

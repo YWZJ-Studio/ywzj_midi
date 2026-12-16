@@ -26,6 +26,8 @@ public class BaseInstrumentDisplay {
     @Nullable
     private final String script;
     private final Map<ItemDisplayContext, Display> displays;
+    @Nullable
+    private final Display rackDisplay;
     private final int tabIndex;
 
     public BaseInstrumentDisplay(ResourceLocation displayId, BedrockModelPOJO modelPojo,
@@ -44,6 +46,13 @@ public class BaseInstrumentDisplay {
         this.primarySwitchableAnimation = this.switchableAnimations.values().stream().findFirst().orElse(null);
         this.script = script;
         this.displays = parseDisplays(displayPojos);
+        var rack = displayPojos == null ? null : displayPojos.get("rack");
+        if (rack == null) {
+            this.rackDisplay = null;
+        } else {
+            var mount = Display.fromPojo(rack);
+            this.rackDisplay = new Display(mount.translation(), mount.rotation(), null);
+        }
         this.tabIndex = tabIndex;
         validateSwitchableAnimations();
     }
@@ -136,6 +145,11 @@ public class BaseInstrumentDisplay {
         return displays.get(context);
     }
 
+    @Nullable
+    public Display getRackDisplay() {
+        return rackDisplay;
+    }
+
     public static void applyDisplay(PoseStack poseStack, Display display) {
         if (display.translation != null) {
             poseStack.translate(display.translation.x, display.translation.y, display.translation.z);
@@ -157,6 +171,9 @@ public class BaseInstrumentDisplay {
         }
         Map<ItemDisplayContext, Display> map = new EnumMap<>(ItemDisplayContext.class);
         for (var entry : pojos.entrySet()) {
+            if ("rack".equals(entry.getKey())) {
+                continue;
+            }
             ItemDisplayContext context;
             try {
                 context = ItemDisplayContext.valueOf(entry.getKey().toUpperCase());

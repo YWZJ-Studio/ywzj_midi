@@ -3,6 +3,10 @@
   "model": "ywzj_midi:instrument/bassoon",
   "texture": "ywzj_midi:textures/block/orchestra.png",
   "display": {
+    "rack": {
+      "rotation": [90, 0, 0],
+      "translation": [0.0855, -0.96282, 0.327]
+    },
     "third_person_right_hand": {
       "rotation": [54.63892, 145.23223, -110.85515],
       "translation": [-0.48438, 0.15625, 0.17188],

@@ -6,13 +6,8 @@ import net.minecraft.world.phys.Vec3;
 import org.ywzj.midi.audio.NotePlayer;
 import org.ywzj.midi.instrument.Instrument;
 import org.ywzj.midi.instrument.receiver.PercussionMidiReceiver;
-import org.ywzj.midi.pose.PoseManager;
-import org.ywzj.midi.script.MidiPoseScriptContext;
-import org.ywzj.midi.script.MidiScriptPoseProvider;
 import org.ywzj.midi.util.MidiUtils;
 
-import java.util.ArrayList;
-import java.util.Collections;
 import java.util.UUID;
 
 public class ClavichordScreen extends PlayKeyScreen {
@@ -40,25 +35,17 @@ public class ClavichordScreen extends PlayKeyScreen {
     protected void playKey(String notation) {
         UUID uiNoteUuid = UUID.randomUUID();
         int note = MidiUtils.notationToNote(notation);
-        if (receiver instanceof PercussionMidiReceiver percussionReceiver) {
-            percussionReceiver.publishStrikeFrames(note, velocity);
-            NotePlayer.playNote(uiNoteUuid, pos, instrument, variantId, note, velocity, 0, getMinecraft().player);
+        if (receiver instanceof PercussionMidiReceiver) {
+            NotePlayer.playNote(uiNoteUuid, pos, instrument, variantId, note, velocity, 0, getMinecraft().player,
+                    1, note, instrumentEntityId);
         } else {
             receiver.playNote(variantId, note, velocity, 0);
-            MidiPoseScriptContext ctx = new MidiPoseScriptContext();
-            ctx.setInstrumentId(instrument.getInstrumentId());
-            ctx.setNotes(Collections.singletonList(note));
-            PoseManager.PlayPose pose = MidiScriptPoseProvider.getInstance().computePlayPose(instrument, ctx);
-            if (pose != null) {
-                publishPose(pose, instrument, new ArrayList<>(receiver.getPlayedNotes()));
-            }
         }
         releaseAfter(uiPedal ? 10000 : 800, () -> {
             if (receiver instanceof PercussionMidiReceiver) {
                 NotePlayer.stopNote(uiNoteUuid, getMinecraft().player);
             } else {
                 receiver.stopNote(note);
-                publishPose(new PoseManager.PlayPose(), instrument, new ArrayList<>(receiver.getPlayedNotes()));
             }
         });
     }

@@ -1,3 +1,19 @@
+function onNoteOn(context) {
+    if (context.getDistance() < 3) {
+        context.play()
+    } else {
+        context.stop(0)
+    }
+}
+
+function onNoteOff(context) {
+    if (context.hasNotes()) {
+        onNoteOn(context)
+    } else {
+        context.stop(180)
+    }
+}
+
 var KEY_NOTE_NAMES = ["a", "as", "b", "c", "cs", "d", "ds", "e", "f", "fs", "g", "gs"]
 
 function noteToBoneName(note) {

@@ -8,7 +8,7 @@ h1, h2, p { margin: 0; }
 h1 { font-size: 19px; font-weight: normal; }
 h2 { white-space: nowrap; font-size: 19px; font-weight: bold; }
 .topbar {
-    display: flex; flex: 0 0 auto; align-items: center; gap: 24px; padding: 10px 22px;
+    display: flex; flex: 0 0 auto; align-items: center; gap: 20px; padding: 1px 20px;
     background: #f1efeb; color: #312f2d; border-top: 3px solid #292725; border-bottom: 1px solid #a7a29a;
 }
 .wordmark { display: flex; align-items: center; gap: 10px; padding-right: 22px; border-right: 1px solid #b5b0a8; font-size: 18px; font-weight: bold; }
@@ -118,13 +118,23 @@ button:disabled { background: #343331; border-color: #504d49; color: #a7a49e; }
 .transport { gap: 10px; flex-wrap: wrap; border-bottom: 1px solid #171615; }
 .transport select { width: 32%; }
 .transport .actions { margin-left: auto; }
+.conductor > .workspace { overflow: hidden; }
+.conductor .transport, .timeline { padding: 6px 20px; }
 .conductor > .workspace > .hint { padding: 8px 20px; }
-.mixdesk { flex: 1 0 auto; align-items: stretch; min-height: 400px; }
-.mixer { flex: 1; min-width: 0; display: flex; flex-direction: column; user-select: none; background: #201d1b; color: #2d2b28; }
+/* 混音台高度超出可用空间时，在内部滚动，确保时间轴始终可见。 */
+.mixdesk { flex: 1 1 0; align-items: stretch; min-height: 0; overflow-x: hidden; overflow-y: auto; }
+.mixer { flex: 1; min-width: 0; min-height: 380px; display: flex; flex-direction: column; user-select: none; background: #201d1b; color: #2d2b28; }
 .mixer .section-head, .arrangement .section-head { background: #d5cec2; border-color: #a29788; }
 .mixer .counter { color: #564d43; }
-#tracks { display: flex; align-items: stretch; flex: 1; min-width: 0; overflow-x: auto; overflow-y: hidden; background: #aaa193; }
-.channel { display: flex; flex: 0 0 104px; flex-direction: column; align-items: stretch; padding: 12px 7px 9px; gap: 8px; background: #c8bdab; border-right: 1px solid #92897d; border-top: 3px solid #b1a594; }
+.mixer .section-head { justify-content: flex-start; flex-shrink: 0; min-height: 44px; padding: 4px 20px; }
+#tracks {
+    display: flex; align-items: stretch; flex: 1; min-width: 0; min-height: 0;
+    overflow-x: auto; overflow-y: hidden; scrollbar-width: 18px; background: #aaa193;
+}
+#tracks::-webkit-scrollbar-track { background-color: #48433e; }
+#tracks::-webkit-scrollbar-thumb { background-color: #c3b6a2; border-radius: 4px; }
+#tracks::-webkit-scrollbar-thumb:hover { background-color: #e6c39c; }
+.channel { display: flex; flex: 0 0 104px; flex-direction: column; align-items: stretch; padding: 8px 7px 7px; gap: 5px; background: #c8bdab; border-right: 1px solid #92897d; border-top: 3px solid #b1a594; }
 .channel.selected { background: #dbcfbd; border-top-color: #855436; }
 .channel-number, .level { text-align: center; }
 .channel-number { font-size: 13px; color: #53483c; }
@@ -142,7 +152,7 @@ button:disabled { background: #343331; border-color: #504d49; color: #a7a49e; }
 .channel-switch[aria-pressed="true"] { background: #d7c4b3; border-color: #a77769; }
 .switch-icon { width: 21px; height: 21px; pointer-events: none; }
 .switch-cross { position: absolute; right: 0; bottom: 0; width: 16px; height: 16px; pointer-events: none; }
-.fader { position: relative; flex: 1; min-height: 136px; margin: 17px 2px; cursor: pointer; }
+.fader { position: relative; flex: 1; min-height: 92px; margin: 20px 2px; cursor: pointer; }
 .fader-rail {
     position: absolute; top: 0; bottom: 0; left: 47%; width: 4px; margin-left: -2px; border-radius: 2px;
     background: #8c8271; border-left: 1px solid #7e7567; pointer-events: none;
@@ -159,6 +169,7 @@ button:disabled { background: #343331; border-color: #504d49; color: #a7a49e; }
 #tracks.hidden { display: none; }
 .empty { display: flex; flex: 1; align-items: center; justify-content: center; padding: 25px; color: #433d36; background: #aaa193; }
 .inspector { width: 29%; min-width: 220px; padding: 24px; background: #262524; }
+.mixdesk .inspector { padding: 14px 18px; overflow-y: auto; }
 .musician-form label { margin-top: 12px; }
 .receiver-panel {
     display: flex; flex-direction: column; gap: 8px; min-width: 0; margin-top: 4px; padding: 10px;
@@ -170,7 +181,7 @@ button:disabled { background: #343331; border-color: #504d49; color: #a7a49e; }
 #receivers .chip { max-width: 100%; min-height: 28px; padding: 3px 8px; overflow: hidden; }
 .timeline { border-top: 1px solid #5d5850; }
 .timeline .meter-label { margin: 0; }
-.timeline .horizontal-fader { margin-top: 6px; }
+.timeline .horizontal-fader { margin-top: 3px; }
 .browser { width: 42%; display: flex; flex-direction: column; background: #191919; border-right: 1px solid #514b44; }
 .browser .hint { padding: 14px 20px; }
 .browser-foot { margin-top: auto; padding: 16px 20px; border-top: 1px solid #45413d; }
@@ -197,7 +208,7 @@ button:disabled { background: #343331; border-color: #504d49; color: #a7a49e; }
 #roll { flex: 1; min-height: 0; }
 .hidden { display: none; }
 @media (max-width: 700px) {
-    .topbar { gap: 10px; padding: 6px 12px; }
+    .topbar { gap: 10px; padding: 1px 12px; }
     .wordmark { padding-right: 10px; }
     .showcase item { transform: scale(11); }
     .rack { min-width: 145px; padding: 12px 8px; }
@@ -205,6 +216,15 @@ button:disabled { background: #343331; border-color: #504d49; color: #a7a49e; }
     .channel { flex-basis: 90px; }
     .network-form { padding: 12px; }
     #keyboard { height: 86px; }
+}
+@media (max-height: 540px) {
+    .mixer { min-height: 320px; }
+    .mixer .section-head { min-height: 40px; padding: 2px 16px; }
+    .channel { padding: 4px 7px; gap: 4px; }
+    .channel-name { min-height: 30px; }
+    .fader { min-height: 76px; margin: 15px 2px; }
+    .fader .fader-cap { height: 30px; margin-top: -15px; }
+    .mixdesk .inspector { padding: 8px 14px; gap: 6px; }
 }
 @media (max-height: 450px) {
     .showcase item { transform: scale(10); }

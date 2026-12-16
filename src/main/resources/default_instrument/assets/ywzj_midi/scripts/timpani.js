@@ -1,3 +1,8 @@
+function onNoteOn(context) {
+    context.setInt("strikeFrame", 0)
+    context.play(10, 17, 180)
+}
+
 function getStrikePose(context) {
     var frame = (context.getInt("strikeFrame", 0) + 1) % 20
     context.setInt("strikeFrame", frame)
@@ -18,6 +23,7 @@ function getStrikePose(context) {
 }
 
 function getPlayPose(context) {
+    context.setPoseNote(context.isLastFrame() ? context.getNote() : -1)
     return getStrikePose(context)
 }
 

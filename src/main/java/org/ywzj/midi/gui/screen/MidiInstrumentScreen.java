@@ -14,7 +14,6 @@ import org.ywzj.midi.gui.ScreenManager;
 import org.ywzj.midi.gui.waterfall.WaterfallPlayer;
 import org.ywzj.midi.instrument.Instrument;
 import org.ywzj.midi.instrument.receiver.MidiReceiver;
-import org.ywzj.midi.pose.PoseManager;
 import org.ywzj.midi.storage.MidiFiles;
 import org.ywzj.midi.util.MathUtils;
 
@@ -51,26 +50,6 @@ public abstract class MidiInstrumentScreen extends ConcertScreen {
         }
     }
 
-    protected void publishPose(PoseManager.PlayPose pose) {
-        if (pose != null) {
-            pose.setInstrumentEntityId(instrumentEntityId);
-        }
-        PoseManager.publish(Minecraft.getInstance().player, pose);
-    }
-
-    protected void publishPose(PoseManager.PlayPose pose, Instrument instrument, List<Integer> notes) {
-        if (pose != null) {
-            pose.setInstrumentEntityId(instrumentEntityId);
-        }
-        PoseManager.publish(Minecraft.getInstance().player, pose, instrument, notes);
-    }
-
-    protected void clearPublishedPose() {
-        PoseManager.PlayPose pose = new PoseManager.PlayPose();
-        pose.setNotes(instrument.getInstrumentId(), List.of());
-        publishPose(pose);
-    }
-
     @Override
     protected void bind() {
         var texture = ClientAssetsManager.INSTANCE.getInstrumentDisplay(instrument.getInstrumentId())
@@ -89,7 +68,9 @@ public abstract class MidiInstrumentScreen extends ConcertScreen {
             }
         }
         List<Path> files = MidiFiles.getMids();
-        if (!files.contains(selectedMidi)) selectedMidi = null;
+        if (!files.contains(selectedMidi)) {
+            selectedMidi = null;
+        }
         choices(el("midi"), files, ConcertScreen::filename, selectedMidi, ui("select_mid"), path -> {
             selectedMidi = path;
             updateTransport();
@@ -97,7 +78,9 @@ public abstract class MidiInstrumentScreen extends ConcertScreen {
         show("no-midi", files.isEmpty());
 
         List<MidiDevice.Info> devices = Arrays.asList(MidiSystem.getMidiDeviceInfo());
-        if (!devices.contains(selectedDevice)) selectedDevice = devices.isEmpty() ? null : devices.get(0);
+        if (!devices.contains(selectedDevice)) {
+            selectedDevice = devices.isEmpty() ? null : devices.get(0);
+        }
         choices(el("device"), devices, info -> info.getName() + " · " + info.getDescription(), selectedDevice,
                 ui("midi_device"), info -> {
                     selectedDevice = info;
@@ -173,7 +156,9 @@ public abstract class MidiInstrumentScreen extends ConcertScreen {
 
     private void refreshPlayback() {
         Minecraft.getInstance().execute(() -> {
-            if (getLinkedDocument() != null) updateTransport();
+            if (getLinkedDocument() != null) {
+                updateTransport();
+            }
         });
     }
 

@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "SPS",
+    "SWS",
+    "PPP"
+  ],
+  "key": {
+    "S": { "item": "minecraft:stick" },
+    "P": { "tag": "minecraft:planks" },
+    "W": { "tag": "minecraft:wool" }
+  },
+  "result": {
+    "item": "ywzj_midi:instrument_rack_block"
+  }
+}

@@ -3,6 +3,10 @@
   "model": "ywzj_midi:instrument/cymbal",
   "texture": "ywzj_midi:textures/block/orchestra.png",
   "display": {
+    "rack": {
+      "rotation": [90, 0, 0],
+      "translation": [0.00141, -0.06768, 0.00367]
+    },
     "third_person_right_hand": {
       "rotation": [-79.77438, 84.61432, 169.27208],
       "translation": [-0.09375, -0.10938, 0],

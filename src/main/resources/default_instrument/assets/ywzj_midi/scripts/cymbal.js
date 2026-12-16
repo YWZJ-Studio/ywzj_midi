@@ -1,3 +1,9 @@
+function onNoteOn(context) {
+    context.setInt("strikeFrame", 0)
+    context.setInt("strikeDir", 1)
+    context.play(9, 17, 180)
+}
+
 function getStrikePose(context) {
     var frame = context.getInt("strikeFrame", 0)
     var dir = context.getInt("strikeDir", 1)
@@ -24,12 +30,14 @@ function getStrikePose(context) {
 }
 
 function getPlayPose(context) {
+    context.setPoseNote(-1)
     return getStrikePose(context)
 }
 
 function getHoldPose(context) {
-    if (!context.isMainHand()) return null
-    var builder = createPoseBuilder()
+    if (!context.isMainHand()) {
+        return null
+    }    var builder = createPoseBuilder()
     builder.setLeftArmRotation(-1.0, 0, 0.02)
     builder.setRightArmRotation(-1.0, 0, -0.02)
     return builder

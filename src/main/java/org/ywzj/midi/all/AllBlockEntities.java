@@ -10,6 +10,7 @@ import net.minecraftforge.registries.ForgeRegistries;
 import net.minecraftforge.registries.RegistryObject;
 import org.ywzj.midi.YwzjMidi;
 import org.ywzj.midi.block.BedrockInstrumentBlock;
+import org.ywzj.midi.blockentity.InstrumentRackBlockEntity;
 import org.ywzj.midi.blockentity.NoteBlockEntity;
 import org.ywzj.midi.blockentity.SpeakerBlockEntity;
 
@@ -17,8 +18,7 @@ import java.util.stream.Stream;
 
 public class AllBlockEntities {
 
-    public static final DeferredRegister<BlockEntityType<?>> BLOCK_ENTITIES =
-            DeferredRegister.create(ForgeRegistries.BLOCK_ENTITY_TYPES, YwzjMidi.MOD_ID);
+    public static final DeferredRegister<BlockEntityType<?>> BLOCK_ENTITIES = DeferredRegister.create(ForgeRegistries.BLOCK_ENTITY_TYPES, YwzjMidi.MOD_ID);
 
     public static final RegistryObject<BlockEntityType<NoteBlockEntity>> NOTE_BLOCK_ENTITY =
             BLOCK_ENTITIES.register("note_block_entity", () -> {
@@ -27,6 +27,11 @@ public class AllBlockEntities {
                 var blocks = Stream.concat(instruments, otherBlocks).toArray(Block[]::new);
                 return BlockEntityType.Builder.of(AllBlockEntities::createNoteBlockEntity, blocks).build(null);
             });
+
+    public static final RegistryObject<BlockEntityType<InstrumentRackBlockEntity>> INSTRUMENT_RACK_BLOCK_ENTITY =
+            BLOCK_ENTITIES.register("instrument_rack_block_entity", () ->
+                    BlockEntityType.Builder.of(InstrumentRackBlockEntity::new,
+                            AllBlocks.INSTRUMENT_RACK_BLOCK.get()).build(null));
 
     public static final RegistryObject<BlockEntityType<SpeakerBlockEntity>> SPEAKER_BLOCK_ENTITY =
             BLOCK_ENTITIES.register("speaker_block_entity", () ->

@@ -13,8 +13,12 @@ public class SPlayNote extends CPlayNote {
         this.note = cPlayNote.note;
         this.velocity = cPlayNote.velocity;
         this.delay = cPlayNote.delay;
-        this.on = cPlayNote.on;
+        this.action = cPlayNote.action;
+        this.performerId = cPlayNote.performerId;
+        this.instrumentEntityId = cPlayNote.instrumentEntityId;
+        this.key = cPlayNote.key;
         this.uuid = cPlayNote.uuid;
+        this.performerCount = cPlayNote.performerCount;
     }
 
     public static SPlayNote decode(FriendlyByteBuf buf) {

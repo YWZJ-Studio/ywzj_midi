@@ -4,14 +4,10 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.Vec3;
 import org.ywzj.midi.audio.NotePlayer;
 import org.ywzj.midi.instrument.Instrument;
-import org.ywzj.midi.pose.PoseManager;
-import org.ywzj.midi.script.MidiPoseScriptContext;
-import org.ywzj.midi.script.MidiScriptPoseProvider;
 import org.ywzj.midi.util.MidiUtils;
 
 import javax.sound.midi.MidiMessage;
 import javax.sound.midi.ShortMessage;
-import java.util.Collections;
 import java.util.UUID;
 
 public class PercussionMidiReceiver extends MidiReceiver {
@@ -43,7 +39,6 @@ public class PercussionMidiReceiver extends MidiReceiver {
                     }
                     return;
                 }
-                publishStrikeFrames(note, velocity);
                 if (percussionMode == 2) {
                     // 镲固定使用 c1 音色。
                     playMappedNote(0, note, MidiUtils.notationToNote("c1"), velocity, delay);
@@ -66,26 +61,6 @@ public class PercussionMidiReceiver extends MidiReceiver {
 
     @Override
     public void stopPose() {}
-
-    public void publishStrikeFrames(int note, int velocity) {
-        var ctx = new MidiPoseScriptContext(note, velocity, instrument.getInstrumentId());
-        ctx.setInt("strikeFrame", 0);
-        if (percussionMode == 2) {
-            ctx.setInt("strikeDir", 1);
-        }
-        int frameCount = percussionMode == 2 ? 9 : 10;
-        for (int i = 0; i < frameCount; i++) {
-            PoseManager.PlayPose pose = MidiScriptPoseProvider.getInstance().computePlayPose(instrument, ctx);
-            if (pose != null) {
-                if (i == frameCount - 1 && percussionMode != 2) {
-                    int handlerNote = percussionMode == 1 ? 0 : note;
-                    publish(pose, instrument, Collections.singletonList(handlerNote));
-                } else {
-                    publish(pose);
-                }
-            }
-        }
-    }
 
     private int toBassDrumNote(int velocity) {
         return switch (velocity / 25) {

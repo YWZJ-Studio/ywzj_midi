@@ -3,6 +3,10 @@
   "model": "ywzj_midi:instrument/tuba",
   "texture": "ywzj_midi:textures/block/orchestra.png",
   "display": {
+    "rack": {
+      "rotation": [90, 0, 0],
+      "translation": [0.01401, -0.43755, -0.07559]
+    },
     "third_person_right_hand": {
       "rotation": [44.55092, 109.38271, -65.96671],
       "translation": [-0.51562, -0.04688, 0.29688],

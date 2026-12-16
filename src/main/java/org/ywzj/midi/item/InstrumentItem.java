@@ -34,21 +34,33 @@ public class InstrumentItem extends Item {
         return itemStack;
     }
 
-    static Instrument resolveInstrument(ItemStack stack) {
-        String idStr = stack.getOrCreateTag().getString(TAG_INSTRUMENT_ID);
-        if (idStr.isEmpty()) return null;
+    public static Instrument resolveInstrument(ItemStack stack) {
+        CompoundTag tag = stack.getTag();
+        if (tag == null) {
+            return null;
+        }
+        String idStr = tag.getString(TAG_INSTRUMENT_ID);
+        if (idStr.isEmpty()) {
+            return null;
+        }
         ResourceLocation id = ResourceLocation.tryParse(idStr);
-        if (id == null) return null;
+        if (id == null) {
+            return null;
+        }
         return AllInstruments.fromId(id);
     }
 
     @Override
     public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand interactionHand) {
-        if (!level.isClientSide) return InteractionResultHolder.pass(player.getItemInHand(interactionHand));
+        if (!level.isClientSide) {
+            return InteractionResultHolder.pass(player.getItemInHand(interactionHand));
+        }
 
         ItemStack stack = player.getItemInHand(interactionHand);
         Instrument instrument = resolveInstrument(stack);
-        if (instrument == null) return InteractionResultHolder.pass(player.getItemInHand(interactionHand));
+        if (instrument == null) {
+            return InteractionResultHolder.pass(player.getItemInHand(interactionHand));
+        }
 
         var data = instrument.getData();
         InteractionHand playHand = data.getPlayHand();
@@ -59,7 +71,9 @@ public class InstrumentItem extends Item {
         String tool = data.getTool();
         if (tool != null) {
             InteractionHand toolHand = data.getToolHand();
-            if (toolHand == null) toolHand = InteractionHand.MAIN_HAND;
+            if (toolHand == null) {
+                toolHand = InteractionHand.MAIN_HAND;
+            }
             String heldTool = player.getItemInHand(toolHand).getOrCreateTag().getString(InstrumentToolItem.TAG_INSTRUMENT_TOOL_ID);
             if (!heldTool.equals(tool)) {
                 player.sendSystemMessage(Component.translatable("info.ywzj_midi.need_tool",

@@ -6,15 +6,13 @@ import org.ywzj.midi.audio.NotePlayer;
 import org.ywzj.midi.instrument.Instrument;
 import org.ywzj.midi.pose.PoseManager;
 
-import javax.sound.midi.MidiDevice;
-import javax.sound.midi.MidiMessage;
-import javax.sound.midi.MidiSystem;
-import javax.sound.midi.Receiver;
+import javax.sound.midi.*;
 import java.util.Collections;
 import java.util.HashSet;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.IntSupplier;
 
 public abstract class MidiReceiver implements Receiver {
 
@@ -31,6 +29,7 @@ public abstract class MidiReceiver implements Receiver {
     protected int cc7Data = 127;
     protected float volume = 1f;
     private int instrumentEntityId = -1;
+    private IntSupplier performerCount = () -> 1;
 
     public MidiReceiver(Instrument instrument, LivingEntity player, Vec3 pos) {
         this.portable = instrument.isPortable();
@@ -49,9 +48,7 @@ public abstract class MidiReceiver implements Receiver {
     public boolean initDevice(MidiDevice.Info info) {
         this.info = info;
         try {
-            if (midiInputDevice != null && midiInputDevice.isOpen()) {
-                midiInputDevice.close();
-            }
+            closeDevice();
             midiInputDevice = MidiSystem.getMidiDevice(info);
             midiInputDevice.open();
             midiInputDevice.getTransmitter().setReceiver(this);
@@ -66,6 +63,7 @@ public abstract class MidiReceiver implements Receiver {
     public void closeDevice() {
         if (midiInputDevice != null) {
             midiInputDevice.close();
+            stopAllKeys();
         }
     }
 
@@ -79,28 +77,32 @@ public abstract class MidiReceiver implements Receiver {
 
     protected void playMappedNote(int variantId, int key, int sampleNote, int velocity, int delay) {
         UUID previous = playedKeys.remove(key);
-        if (previous != null) NotePlayer.stopNote(previous, player);
+        if (previous != null) {
+            NotePlayer.stopNote(previous, player);
+        }
         UUID uuid = UUID.randomUUID();
-        NotePlayer.playNote(uuid, portable ? player.position() : pos, instrument, variantId, sampleNote, velocity, delay, player);
+        NotePlayer.playNote(uuid, portable ? player.position() : pos, instrument, variantId, sampleNote, velocity, delay,
+                player, performerCount.getAsInt(), key, instrumentEntityId);
         playedKeys.put(key, uuid);
     }
 
     public void stopNote(int note) {
-        UUID uuid = playedKeys.get(note);
+        UUID uuid = playedKeys.remove(note);
         if (uuid != null) {
             if (pedal) {
                 inPedalKeys.add(uuid);
+                NotePlayer.releaseKey(uuid, player);
             } else {
                 NotePlayer.stopNote(uuid, player);
             }
-            playedKeys.remove(note);
         }
     }
 
     public void commandChange(int data1, int data2) {
         if (data1 == 7 || data1 == 11) {
             volume = (float) data2 / 127;
-            playedKeys.values().forEach(uuid -> NotePlayer.changeNote(uuid, (float) data2 / cc7Data, player));
+            float scale = cc7Data > 0 ? (float) data2 / cc7Data : volume;
+            playedKeys.values().forEach(uuid -> NotePlayer.changeNote(uuid, scale, player));
             cc7Data = data2;
         } else if (data1 == 64) {
             if (data2 > 25) {
@@ -113,7 +115,9 @@ public abstract class MidiReceiver implements Receiver {
         }
     }
 
-    public abstract void stopPose();
+    public void stopPose() {
+        clearPose();
+    }
 
     public MidiDevice getMidiInputDevice() {
         return midiInputDevice;
@@ -129,6 +133,10 @@ public abstract class MidiReceiver implements Receiver {
 
     public void setInstrumentEntityId(int instrumentEntityId) {
         this.instrumentEntityId = instrumentEntityId;
+    }
+
+    public void setPerformerCountSupplier(IntSupplier performerCount) {
+        this.performerCount = performerCount;
     }
 
     protected void publish(PoseManager.PlayPose pose) {
@@ -156,7 +164,24 @@ public abstract class MidiReceiver implements Receiver {
         this.send(message, timeStamp, 0);
     }
 
-    public abstract void send(MidiMessage message, long timeStamp, int delay);
+    public void send(MidiMessage message, long timeStamp, int delay) {
+        if (!(message instanceof ShortMessage note)) {
+            return;
+        }
+        int key = note.getData1();
+        int value = note.getData2();
+        switch (note.getCommand()) {
+            case ShortMessage.NOTE_ON -> {
+                if (value == 0) {
+                    stopNote(key);
+                } else {
+                    playNote(variantId, key, value, delay);
+                }
+            }
+            case ShortMessage.NOTE_OFF -> stopNote(key);
+            case ShortMessage.CONTROL_CHANGE -> commandChange(key, value);
+        }
+    }
 
     public void releaseSoundingNotes() {
         playedKeys.values().forEach(noteUuid -> NotePlayer.stopNote(noteUuid, player));
@@ -167,6 +192,7 @@ public abstract class MidiReceiver implements Receiver {
 
     public void stopAllKeys() {
         releaseSoundingNotes();
+        pedal = false;
         variantId = 0;
     }
 

@@ -3,6 +3,10 @@
   "model": "ywzj_midi:instrument/trumpet",
   "texture": "ywzj_midi:textures/block/orchestra.png",
   "display": {
+    "rack": {
+      "rotation": [90, 0, 0],
+      "translation": [-0.0255, -0.40899, 0.05397]
+    },
     "third_person_right_hand": {
       "rotation": [23.46829, 152.49901, 82.19736],
       "translation": [0.03125, -0.07812, -0.10938],

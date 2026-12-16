@@ -74,7 +74,9 @@ public abstract class MidiPlayer {
     }
 
     public synchronized void play(int delaySeconds) {
-        if (allEvents.isEmpty() || playbackThread != null) return;
+        if (allEvents.isEmpty() || playbackThread != null) {
+            return;
+        }
         // 先发布播放状态，确保点击播放后即可停止，包括指挥倒计时期间。
         isPlaying = true;
         playbackThread = new Thread(() -> {
@@ -126,7 +128,9 @@ public abstract class MidiPlayer {
         // 仅在选择指挥目标时过滤，重新启用声部时仍能读取正在持续的音符。
         for (var entry : channelPlayingNotes.entrySet()) {
             Channel channel = entry.getKey();
-            if (channel.isIgnoredByConductor() || entry.getValue().isEmpty()) continue;
+            if (channel.isIgnoredByConductor() || entry.getValue().isEmpty()) {
+                continue;
+            }
             activeParts++;
             int velocity = Collections.max(entry.getValue().values());
             if (velocity > maxVelocity) {
@@ -134,12 +138,10 @@ public abstract class MidiPlayer {
                 lead = channel.getReceivers().values().stream().findFirst().map(MidiReceiver::getPlayer).orElse(null);
             }
         }
-        pose.pause(activeParts < 2);
-        pose.setLookAtPlayer(activeParts >= 2 && lead != pose.player ? lead : null);
         if (activeParts >= 2) {
-            pose.setVelocity(maxVelocity);
-            pose.setBpm(bpm);
-            if (!pose.loop) pose.loop();
+            pose.update(bpm, maxVelocity, lead);
+        } else {
+            pose.pause();
         }
     }
 
@@ -167,7 +169,9 @@ public abstract class MidiPlayer {
 
     public synchronized void stopPlay() {
         isPlaying = false;
-        if (playbackThread != null) playbackThread.interrupt();
+        if (playbackThread != null) {
+            playbackThread.interrupt();
+        }
     }
 
     public boolean isPlaying() {
@@ -252,9 +256,13 @@ public abstract class MidiPlayer {
         }
 
         public synchronized void setMuted(boolean muted) {
-            if (this.muted == muted) return;
+            if (this.muted == muted) {
+                return;
+            }
             this.muted = muted;
-            if (muted) receivers.values().forEach(MidiReceiver::releaseSoundingNotes);
+            if (muted) {
+                receivers.values().forEach(MidiReceiver::releaseSoundingNotes);
+            }
         }
 
         public void registerReceiver(LivingEntity player) {
@@ -263,6 +271,8 @@ public abstract class MidiPlayer {
             }
             InstrumentEntity entity = findInstrumentEntity(player);
             MidiReceiver receiver = instrument.receiver(player, entity == null ? null : entity.position());
+            // 同一轨共用一种乐器，发声时按已注册的乐手人数均分音量。
+            receiver.setPerformerCountSupplier(receivers::size);
             if (entity != null) {
                 // 只绑定数据包目标，保留实体交互界面的接收器。
                 receiver.setInstrumentEntityId(entity.getId());
@@ -294,7 +304,6 @@ public abstract class MidiPlayer {
         }
 
         public void clearReceiver() {
-            receivers.values().forEach(MidiReceiver::stopPose);
             receivers.values().forEach(MidiReceiver::stopAllKeys);
             receivers.clear();
         }
@@ -340,7 +349,9 @@ public abstract class MidiPlayer {
 
         public synchronized void sendAll(MidiMessage message, long tick) {
             // 静音期间继续同步踏板、音色和松键事件，恢复后从下一次按键发声。
-            if (muted && message instanceof ShortMessage note && note.getCommand() == ShortMessage.NOTE_ON && note.getData2() > 0) return;
+            if (muted && message instanceof ShortMessage note && note.getCommand() == ShortMessage.NOTE_ON && note.getData2() > 0) {
+                return;
+            }
             receivers.values().forEach(receiver -> {
                 if (receiver.useLoop()) {
                     receiver.send(message, tick, 0);
@@ -366,7 +377,6 @@ public abstract class MidiPlayer {
 
         public synchronized void reset() {
             index = 0;
-            receivers.values().forEach(MidiReceiver::stopPose);
             receivers.values().forEach(MidiReceiver::stopAllKeys);
         }
 

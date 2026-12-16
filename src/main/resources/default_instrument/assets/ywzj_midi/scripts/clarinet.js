@@ -1,3 +1,9 @@
+function onNoteOff(context) {
+    if (!context.hasNotes()) {
+        context.stop(180)
+    }
+}
+
 function getPlayPose(context) {
     var builder = createPoseBuilder()
     builder.setLeftArmRotation(-1.2, 0.5, 0)

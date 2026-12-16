@@ -1,0 +1,59 @@
+<!doctype html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <meta name="aui-preload" content="true">
+    <meta name="aui-font-mode" content="web">
+    <meta name="aui-viewport" content="mode=browser,width=1120">
+    <link rel="stylesheet" href="concert.css">
+    <style>
+        .rack-settings { width: 380px; flex: 0 0 380px; overflow-y: auto; padding: 18px 22px; background: #292826; }
+        .axis, .choices, .hooks { display: flex; gap: 9px; align-items: center; }
+        .hooks { justify-content: space-between; min-height: 36px; }
+        .hooks button { width: 38px; padding: 4px; font-size: 20px; }
+        .choices { margin: 10px 0; }
+        .choices button { flex: 1; }
+        .axis { height: 38px; }
+        .axis label { width: 18px; font-family: Consolas, monospace; color: #f2c58f; }
+        .axis input[type="range"] { flex: 1; min-width: 0; accent-color: #e8b37d; }
+        .axis input[type="text"] { width: 84px; text-align: right; font-family: Consolas, monospace; color: #ffdab7; }
+        .rack-settings h2 { border-top: 1px solid #514e48; font-size: 15px; padding-top: 9px; margin: 9px 0 4px; }
+        #reset { margin-top: 14px; width: 100%; }
+        #warning { color: #ffaf84; font-size: 14px; }
+        #warning:empty { display: none; }
+        .rack-scene { flex: 1; min-width: 0; display: flex; flex-direction: column; background: #383a3b; }
+        .rack-scene .section-head { background: #302f2d; padding: 10px 18px; }
+        #preview { flex: 1; min-height: 0; cursor: grab; }
+        #name { color: #e5bc93; }
+    </style>
+</head>
+<body>
+    <header class="topbar">
+        <div class="wordmark"><span class="mark" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><translation>tab.ywzj_midi</translation></div>
+        <h1 id="page-title"></h1>
+        <button id="close" class="primary"><translation>gui.done</translation></button>
+    </header>
+    <main class="workspace split">
+        <section class="rack-settings">
+            <div class="hooks"><span><translation>ui.ywzj_midi.rack_capacity</translation></span><div class="actions"><button id="minus">−</button><span id="count" class="readout"></span><button id="plus">+</button></div></div>
+            <p id="warning"></p>
+            <h2><translation>ui.ywzj_midi.rack_slot</translation></h2>
+            <div class="choices"><button id="slot0">1</button><button id="slot1">2</button><button id="slot2">3</button><button id="slot3">4</button><button id="slot4">5</button></div>
+            <span id="name"></span>
+            <h2><translation>ui.ywzj_midi.rack_pos</translation></h2>
+            <div class="axis"><label for="axis0">X</label><input id="axis0" type="range" min="-0.25" max="0.25" step="0.01"><input type="text" id="value0" inputmode="decimal"></div>
+            <div class="axis"><label for="axis1">Y</label><input id="axis1" type="range" min="-0.25" max="0.25" step="0.01"><input type="text" id="value1" inputmode="decimal"></div>
+            <div class="axis"><label for="axis2">Z</label><input id="axis2" type="range" min="-0.25" max="0.25" step="0.01"><input type="text" id="value2" inputmode="decimal"></div>
+            <h2><translation>ui.ywzj_midi.rack_rot</translation></h2>
+            <div class="axis"><label for="axis3">X</label><input id="axis3" type="range" min="-180" max="180" step="0.01"><input type="text" id="value3" inputmode="decimal"></div>
+            <div class="axis"><label for="axis4">Y</label><input id="axis4" type="range" min="-180" max="180" step="0.01"><input type="text" id="value4" inputmode="decimal"></div>
+            <div class="axis"><label for="axis5">Z</label><input id="axis5" type="range" min="-180" max="180" step="0.01"><input type="text" id="value5" inputmode="decimal"></div>
+            <button id="reset"><translation>ui.ywzj_midi.rack_reset</translation></button>
+        </section>
+        <section class="rack-scene">
+            <div class="section-head"><h2><translation>ui.ywzj_midi.rack_preview</translation></h2><button id="view"><translation>ui.ywzj_midi.rack_view</translation></button></div>
+            <div id="preview"></div>
+        </section>
+    </main>
+</body>
+</html>

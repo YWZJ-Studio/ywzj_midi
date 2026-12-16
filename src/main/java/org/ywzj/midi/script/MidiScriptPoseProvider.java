@@ -37,7 +37,9 @@ public class MidiScriptPoseProvider {
     private static ResourceLocation resolveScriptLocation(ResourceLocation instrumentId, String scriptName) {
         if (scriptName.indexOf(':') >= 0) {
             ResourceLocation explicit = ResourceLocation.tryParse(scriptName);
-            if (explicit != null) return explicit;
+            if (explicit != null) {
+                return explicit;
+            }
         }
         return new ResourceLocation(instrumentId.getNamespace(), scriptName);
     }
@@ -127,12 +129,42 @@ public class MidiScriptPoseProvider {
         initialized = false;
     }
 
-    public PoseManager.PlayPose computePlayPose(Instrument instrument, MidiPoseScriptContext context) {
-        return computePose(instrument.getInstrumentId(), playPoseFunctions, context);
+    public void onNoteOn(MidiPerformanceContext context) {
+        if (!callEvent("onNoteOn", context)) {
+            context.play();
+        }
     }
 
-    public PoseManager.PlayPose computePlayPose(ResourceLocation instrumentId, MidiPoseScriptContext context) {
-        return computePose(instrumentId, playPoseFunctions, context);
+    public void onNoteOff(MidiPerformanceContext context) {
+        if (callEvent("onNoteOff", context)) {
+            return;
+        }
+        // 未声明松键回调时，定长动画继续播放，持续动作在最后一个音松开时结束。
+        if (!context.hasNotes() && context.endsOnRelease()) {
+            context.stop(0);
+        }
+    }
+
+    private boolean callEvent(String name, MidiPerformanceContext context) {
+        if (!isInitialized()) {
+            ensureInitialized();
+        }
+        var id = context.getInstrumentId();
+        Scriptable scope = instrumentScopes.get(id);
+        if (scope == null || !(scope.get(name, scope) instanceof Function function)) {
+            return false;
+        }
+        try (Context cx = MidiScriptContextFactory.get().enterContext()) {
+            function.call(cx, scope, scope, new Object[]{context});
+            return true;
+        } catch (Exception e) {
+            YwzjMidi.LOGGER.warn("Script error in {} for instrument {}: {}", name, id, e.getMessage());
+            return false;
+        }
+    }
+
+    public PoseManager.PlayPose computePlayPose(Instrument instrument, MidiPoseScriptContext context) {
+        return computePose(instrument.getInstrumentId(), playPoseFunctions, context);
     }
 
     public PoseManager.PlayPose computeHoldPose(Instrument instrument, InteractionHand hand) {

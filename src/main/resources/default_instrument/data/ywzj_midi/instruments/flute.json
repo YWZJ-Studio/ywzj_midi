@@ -7,6 +7,7 @@
   "key_end": "c7",
   "family": "woodwind",
   "item_type": "item",
+  "length": 1.02,
   "variants": [
     {"name": "raw", "loop": true, "key_start": "c4", "key_end": "c7"}
   ]

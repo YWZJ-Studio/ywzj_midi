@@ -71,14 +71,14 @@ public class Channel {
                 PlayMusicHandler::onServerMessageReceived,
                 Optional.of(PLAY_TO_CLIENT));
 
-        CHANNEL.registerMessage(PacketId.C_POSE_DATA.value(), CPoseData.class,
-                CPoseData::encode, CPoseData::decode,
-                PoseHandler::onClientMessageReceived,
+        CHANNEL.registerMessage(PacketId.C_CONDUCT.value(), CConduct.class,
+                CConduct::encode, CConduct::decode,
+                ConductorHandler::onClientMessageReceived,
                 Optional.of(PLAY_TO_SERVER));
 
-        CHANNEL.registerMessage(PacketId.S_POSE_DATA.value(), SPoseData.class,
-                SPoseData::encode, SPoseData::decode,
-                PoseHandler::onServerMessageReceived,
+        CHANNEL.registerMessage(PacketId.S_CONDUCT.value(), SConduct.class,
+                SConduct::encode, SConduct::decode,
+                ConductorHandler::onServerMessageReceived,
                 Optional.of(PLAY_TO_CLIENT));
 
         CHANNEL.registerMessage(PacketId.C_FAKE_PLAYER_DATA.value(), CFakePlayerUpdate.class,
@@ -101,6 +101,11 @@ public class Channel {
                 ServerSlicedPacket::handle,
                 Optional.of(PLAY_TO_CLIENT));
 
+        CHANNEL.registerMessage(PacketId.C_RACK_UPDATE.value(), CInstrumentRackUpdate.class,
+                CInstrumentRackUpdate::encode, CInstrumentRackUpdate::decode,
+                CInstrumentRackUpdate::handle,
+                Optional.of(PLAY_TO_SERVER));
+
     }
 
 }
@@ -116,12 +121,13 @@ enum PacketId {
     S_PLAY_MUSIC(105),
     C_SYNC_MUSIC(106),
     S_SYNC_MUSIC(107),
-    C_POSE_DATA(108),
-    S_POSE_DATA(109),
+    C_CONDUCT(108),
+    S_CONDUCT(109),
     C_FAKE_PLAYER_DATA(110),
     C_FILE_DATA(111),
     C_PLAY_MIDI(112),
-    S_SLICED_PACKET(113);
+    S_SLICED_PACKET(113),
+    C_RACK_UPDATE(114);
 
     private final int id;
 

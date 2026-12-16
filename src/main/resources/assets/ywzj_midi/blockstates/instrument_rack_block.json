@@ -1,0 +1,8 @@
+{
+  "variants": {
+    "facing=south": { "model": "ywzj_midi:block/instrument_rack_block" },
+    "facing=west": { "model": "ywzj_midi:block/instrument_rack_block", "y": 90 },
+    "facing=north": { "model": "ywzj_midi:block/instrument_rack_block", "y": 180 },
+    "facing=east": { "model": "ywzj_midi:block/instrument_rack_block", "y": 270 }
+  }
+}

@@ -3,17 +3,12 @@
 
   "block.ywzj_midi.aa775": "AA775",
   "block.ywzj_midi.bass_drum": "Bass Drum",
-  "block.ywzj_midi.music_stand_block": "Music Stand",
-  "block.ywzj_midi.piano_bench_block": "Piano Bench",
-  "block.ywzj_midi.speaker_block": "Speaker",
   "block.ywzj_midi.timpani": "Timpani",
   "block.ywzj_midi.u1h": "U1H",
 
-  "item.ywzj_midi.baton_item": "Baton",
   "item.ywzj_midi.cello_bow": "Cello Bow",
   "item.ywzj_midi.double_bass_bow": "Double Bass Bow",
   "item.ywzj_midi.felt_mallet_item": "Felt Mallet",
-  "item.ywzj_midi.music_player_item": "Music Player",
   "item.ywzj_midi.viola_bow": "Viola Bow",
   "item.ywzj_midi.violin_bow": "Violin Bow",
 
