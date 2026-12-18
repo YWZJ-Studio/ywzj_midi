@@ -40,7 +40,9 @@ public class ConductorConfig {
 
     public static MidConfig get(String name) {
         File file = FMLPaths.CONFIGDIR.get().resolve("limitless_concert").resolve("conductor_config").resolve(name + ".cc").toFile();
-        if (!file.isFile()) return null;
+        if (!file.isFile()) {
+            return null;
+        }
         try (FileReader reader = new FileReader(file)) {
             return gson.fromJson(reader, MidConfig.class);
         } catch (IOException | com.google.gson.JsonParseException exception) {

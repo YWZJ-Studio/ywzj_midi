@@ -43,7 +43,9 @@ public class InstrumentToolItem extends Item {
 
     @Override
     public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand interactionHand) {
-        if (!level.isClientSide) return InteractionResultHolder.pass(player.getItemInHand(interactionHand));
+        if (!level.isClientSide) {
+            return InteractionResultHolder.pass(player.getItemInHand(interactionHand));
+        }
 
         ItemStack stack = player.getItemInHand(interactionHand);
         String myId = stack.getOrCreateTag().getString(TAG_INSTRUMENT_TOOL_ID);
@@ -60,7 +62,9 @@ public class InstrumentToolItem extends Item {
                 break;
             }
         }
-        if (instrument == null) return InteractionResultHolder.pass(player.getItemInHand(interactionHand));
+        if (instrument == null) {
+            return InteractionResultHolder.pass(player.getItemInHand(interactionHand));
+        }
 
         ScreenManager.openInstrumentScreen(instrument, player);
         return InteractionResultHolder.pass(player.getItemInHand(interactionHand));

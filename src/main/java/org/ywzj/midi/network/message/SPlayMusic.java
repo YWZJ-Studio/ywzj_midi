@@ -10,6 +10,7 @@ public class SPlayMusic extends CPlayMusic {
         this.z = cPlayMusic.z;
         this.offset = cPlayMusic.offset;
         this.on = cPlayMusic.on;
+        this.seek = cPlayMusic.seek;
         this.url = cPlayMusic.url;
         this.musicName = cPlayMusic.musicName;
         this.soundUuid = cPlayMusic.soundUuid;

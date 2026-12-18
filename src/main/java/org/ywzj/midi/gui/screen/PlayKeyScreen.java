@@ -52,11 +52,15 @@ public abstract class PlayKeyScreen extends MidiInstrumentScreen {
 
         // 短刻线间隔三个半音，整八度标出 C 音，刻度与推帽共用同一段行程。
         for (int note = lowestNote; note <= lastStart; note++) {
-            if (note % 3 != 0) continue;
+            if (note % 3 != 0) {
+                continue;
+            }
             boolean octave = note % 12 == 0;
             String position = rangePosition(note, lowestNote, lastStart);
             append(scale, "i", octave ? "fader-tick major" : "fader-tick", "").setAttribute("style", position);
-            if (octave) append(scale, "span", "compass-note", pitchLabel(note)).setAttribute("style", position);
+            if (octave) {
+                append(scale, "span", "compass-note", pitchLabel(note)).setAttribute("style", position);
+            }
         }
 
         for (int i = 0; i < keyCount; i++) {
@@ -72,13 +76,17 @@ public abstract class PlayKeyScreen extends MidiInstrumentScreen {
 
     private void moveKeyboard(int value) {
         int start = Math.max(lowestNote, Math.min(value, lastStart));
-        if (start == firstNote) return;
+        if (start == firstNote) {
+            return;
+        }
         // 停止滑出键盘的持续音，留在窗口内的音符仍可用新位置的琴键关闭。
         for (int i = 0; i < keyCount; i++) {
             int note = firstNote + i;
             if (note < start || note >= start + keyCount) {
                 String notation = MidiUtils.noteToNotation(note);
-                if (isSounding(notation)) playKey(notation);
+                if (isSounding(notation)) {
+                    playKey(notation);
+                }
             }
         }
         firstNote = start;
@@ -86,13 +94,17 @@ public abstract class PlayKeyScreen extends MidiInstrumentScreen {
     }
 
     private void refreshKeyboard() {
-        if (keyCount == 0) return;
+        if (keyCount == 0) {
+            return;
+        }
         var sounds = AllSounds.INSTRUMENT_WITH_SOUNDS.get(instrument.getInstrumentId());
         int lastNote = firstNote + keyCount - 1;
         // 按白键宽度定位，黑键跨在相邻白键的接缝上。拖动时复用同一排琴键。
         int whiteCount = 0;
         for (int note = firstNote; note <= lastNote; note++) {
-            if (!MidiUtils.noteToNotation(note).contains("s")) whiteCount++;
+            if (!MidiUtils.noteToNotation(note).contains("s")) {
+                whiteCount++;
+            }
         }
         boolean startsSharp = MidiUtils.noteToNotation(firstNote).contains("s");
         boolean endsSharp = MidiUtils.noteToNotation(lastNote).contains("s");
@@ -119,7 +131,9 @@ public abstract class PlayKeyScreen extends MidiInstrumentScreen {
 
     private void strike(int index) {
         Element key = buttons.get(index);
-        if (key.isDisabled()) return;
+        if (key.isDisabled()) {
+            return;
+        }
         String notation = MidiUtils.noteToNotation(firstNote + index);
         playKey(notation);
         key.getClassList().toggle("sounding", isSounding(notation));
@@ -129,7 +143,9 @@ public abstract class PlayKeyScreen extends MidiInstrumentScreen {
         var level = minecraft.level;
         // 停音回到客户端线程；离开演奏时所在的世界后，不再向旧连接发送音符。
         CompletableFuture.delayedExecutor(milliseconds, TimeUnit.MILLISECONDS, minecraft::execute).execute(() -> {
-            if (minecraft.level == level && minecraft.getConnection() != null) release.run();
+            if (minecraft.level == level && minecraft.getConnection() != null) {
+                release.run();
+            }
         });
     }
 
@@ -153,7 +169,9 @@ public abstract class PlayKeyScreen extends MidiInstrumentScreen {
     @Override
     public boolean keyReleased(int keyCode, int scanCode, int modifiers) {
         int index = MidiUtils.keyCodeToIndex(keyCode);
-        if (index >= 0 && index < buttons.size()) buttons.get(index).getClassList().remove("pressed");
+        if (index >= 0 && index < buttons.size()) {
+            buttons.get(index).getClassList().remove("pressed");
+        }
         return super.keyReleased(keyCode, scanCode, modifiers);
     }
 

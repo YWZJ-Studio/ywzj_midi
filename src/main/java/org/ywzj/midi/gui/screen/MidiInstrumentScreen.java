@@ -10,12 +10,12 @@ import net.minecraftforge.api.distmarker.OnlyIn;
 import org.ywzj.midi.all.AllInstruments;
 import org.ywzj.midi.client.resource.BaseInstrumentDisplay;
 import org.ywzj.midi.client.resource.ClientAssetsManager;
+import org.ywzj.midi.entity.InstrumentEntity;
 import org.ywzj.midi.gui.ScreenManager;
 import org.ywzj.midi.gui.waterfall.WaterfallPlayer;
 import org.ywzj.midi.instrument.Instrument;
 import org.ywzj.midi.instrument.receiver.MidiReceiver;
 import org.ywzj.midi.storage.MidiFiles;
-import org.ywzj.midi.util.MathUtils;
 
 import javax.sound.midi.MidiDevice;
 import javax.sound.midi.MidiSystem;
@@ -176,8 +176,20 @@ public abstract class MidiInstrumentScreen extends ConcertScreen {
             return true;
         }
         Player player = Minecraft.getInstance().player;
-        return player != null && player.isAlive()
-                && MathUtils.distance(player.getX(), player.getY(), player.getZ(), pos.x, pos.y, pos.z) <= 3;
+        if (player == null || !player.isAlive()) {
+            return false;
+        }
+        if (instrumentEntityId < 0) {
+            return player.distanceToSqr(pos) <= 9;
+        }
+
+        if (!(player.level().getEntity(instrumentEntityId) instanceof InstrumentEntity entity) || !entity.isAlive()) {
+            return false;
+        }
+        // 三角钢琴的琴键距实体原点可达近两格，因此按玩家视点到 OBB 的最短距离判断。
+        Vec3 eye = player.getEyePosition();
+        double reach = player.getEntityReach();
+        return entity.getOBBs().stream().anyMatch(box -> box.distanceToSqr(eye) <= reach * reach);
     }
 
 }

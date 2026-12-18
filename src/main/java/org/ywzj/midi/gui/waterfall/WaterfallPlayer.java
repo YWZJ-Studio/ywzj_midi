@@ -9,17 +9,10 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
-import java.util.concurrent.atomic.AtomicInteger;
 
 public class WaterfallPlayer extends MidiPlayer {
 
     private final List<WaterfallNote> waterNotes = new ArrayList<>();
-    private volatile long currentTick;
-    private volatile long lastStepTime;
-    private volatile double currentMsPerTick;
-    // 界面线程只提交目标进度，播放线程在事件边界统一移动所有声部。
-    private final AtomicInteger requestedProgress = new AtomicInteger(-1);
-    private volatile int progress;
     private final Runnable onPlaybackEnd;
 
     public WaterfallPlayer(Runnable onPlaybackEnd) {
@@ -34,10 +27,7 @@ public class WaterfallPlayer extends MidiPlayer {
 
     @Override
     public boolean open(File file) {
-        requestedProgress.set(-1);
-        progress = 0;
         waterNotes.clear();
-        currentTick = 0;
         // 启动播放前预先解析所有音轨的瀑布音符。
         try {
             Sequence sequence = MidiSystem.getSequence(file);
@@ -52,46 +42,11 @@ public class WaterfallPlayer extends MidiPlayer {
     }
 
     public int getProgress() {
-        int pending = requestedProgress.get();
-        return pending >= 0 ? pending : progress;
+        return durationMillis > 0 ? (int) (getPosition() * 100 / durationMillis) : 0;
     }
 
     public void seek(int percent) {
-        requestedProgress.set(Math.max(0, Math.min(100, percent)));
-    }
-
-    @Override
-    public void handleStep() {
-        if (step < allEvents.size()) {
-            currentTick = allEvents.get(step).getTick();
-        }
-        lastStepTime = System.currentTimeMillis();
-        currentMsPerTick = msPerTick;
-        updateProgressBar();
-    }
-
-    private void updateProgressBar() {
-        if (allEvents.isEmpty()) return;
-        int requested = requestedProgress.getAndSet(-1);
-        if (requested >= 0) {
-            int seekStep = Math.min(allEvents.size() - 1, (int) (allEvents.size() * (requested / 100.0)));
-            if (seekStep >= 0 && seekStep < allEvents.size()) {
-                step = seekStep;
-                long targetTick = allEvents.get(step).getTick();
-                for (var channel : channels) {
-                    channel.set(targetTick);
-                }
-                for (long lookupTick = targetTick; lookupTick >= 0; lookupTick -= 1) {
-                    if (msPerTickChanges.get(lookupTick) != null) {
-                        msPerTick = msPerTickChanges.get(lookupTick);
-                        break;
-                    }
-                }
-                lastTick = targetTick;
-                currentTick = targetTick;
-            }
-        }
-        progress = (int) ((step + 1) * 100L / allEvents.size());
+        requestSeek(Math.max(0, Math.min(100, percent)) * 100);
     }
 
     public List<WaterfallNote> getWaterNotes() {
@@ -99,15 +54,7 @@ public class WaterfallPlayer extends MidiPlayer {
     }
 
     public long getCurrentTick() {
-        return currentTick;
-    }
-
-    public long getLastStepTime() {
-        return lastStepTime;
-    }
-
-    public double getCurrentMsPerTick() {
-        return currentMsPerTick;
+        return tickAtTime(getPosition());
     }
 
     private void parseWaterNotes(Track track) {

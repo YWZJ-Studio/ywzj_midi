@@ -50,7 +50,7 @@ public class ServerSoundManager {
                     message.on = false;
                     Channel.CHANNEL.send(PacketDistributor.PLAYER.with(() -> player), message.getServerMessage());
                     continue;
-                } else {
+                } else if (message.on) {
                     speakerBlockEntity.updateData(message.soundUuid, info.musicName, info.playerName);
                 }
             } else {

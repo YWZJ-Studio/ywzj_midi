@@ -19,7 +19,7 @@ import org.ywzj.midi.audio.ServerSoundManager;
 import org.ywzj.midi.client.render.block.BedrockInstrumentBlockRenderer;
 import org.ywzj.midi.client.render.block.InstrumentRackBlockRenderer;
 import org.ywzj.midi.client.resource.ClientAssetsManager;
-import org.ywzj.midi.entity.InstrumentEntity;
+import org.ywzj.midi.entity.PlaceableEntity;
 import org.ywzj.midi.item.MusicPlayerItem;
 import org.ywzj.midi.resource.InstrumentPackLoader;
 
@@ -32,11 +32,11 @@ public class AllEvents {
 
         @SubscribeEvent
         public static void onAttackEntity(AttackEntityEvent event) {
-            if (!event.getEntity().isShiftKeyDown() || !(event.getTarget() instanceof InstrumentEntity instrument)) {
+            if (!event.getEntity().isShiftKeyDown() || !(event.getTarget() instanceof PlaceableEntity placed)) {
                 return;
             }
             event.setCanceled(true);
-            instrument.dropAsItem();
+            placed.dropAsItem();
         }
 
         @SubscribeEvent

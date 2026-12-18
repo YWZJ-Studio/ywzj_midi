@@ -88,9 +88,18 @@ public class ClientPerformance {
                 PoseManager.clearClientCache(previous.player.getUUID());
             }
         } else if (level.getEntity(message.entityId) instanceof LivingEntity player) {
-            CONDUCTORS.put(message.entityId, new ClientConductor(player, message));
+            conduct(player, message);
         } else {
             WAITING_CONDUCTORS.put(message.entityId, message);
+        }
+    }
+
+    private static void conduct(LivingEntity player, CConduct message) {
+        ClientConductor conductor = CONDUCTORS.get(message.entityId);
+        if (conductor == null || conductor.player != player) {
+            CONDUCTORS.put(message.entityId, new ClientConductor(player, message));
+        } else {
+            conductor.conduct(message);
         }
     }
 
@@ -114,7 +123,7 @@ public class ClientPerformance {
             if (!(level.getEntity(message.entityId) instanceof LivingEntity player)) {
                 return false;
             }
-            CONDUCTORS.put(message.entityId, new ClientConductor(player, message));
+            conduct(player, message);
             return true;
         });
     }

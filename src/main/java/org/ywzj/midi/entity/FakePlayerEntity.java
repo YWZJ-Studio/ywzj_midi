@@ -29,6 +29,8 @@ public class FakePlayerEntity extends Mob {
     public static final EntityDataAccessor<String> NAME = SynchedEntityData.defineId(FakePlayerEntity.class, EntityDataSerializers.STRING);
     public static final EntityDataAccessor<String> SKIN_URL = SynchedEntityData.defineId(FakePlayerEntity.class, EntityDataSerializers.STRING);
     public static final EntityDataAccessor<Boolean> IS_SITTING = SynchedEntityData.defineId(FakePlayerEntity.class, EntityDataSerializers.BOOLEAN);
+    public static final EntityDataAccessor<CompoundTag> PLAYBACK = SynchedEntityData.defineId(FakePlayerEntity.class, EntityDataSerializers.COMPOUND_TAG);
+    public static final EntityDataAccessor<Long> POSITION = SynchedEntityData.defineId(FakePlayerEntity.class, EntityDataSerializers.LONG);
 
     public FakePlayerEntity(EntityType<? extends Mob> entityType, Level level) {
         super(entityType, level);
@@ -86,6 +88,24 @@ public class FakePlayerEntity extends Mob {
         this.entityData.define(NAME, DEFAULT_NAME);
         this.entityData.define(SKIN_URL, "");
         this.entityData.define(IS_SITTING, false);
+        this.entityData.define(PLAYBACK, new CompoundTag());
+        this.entityData.define(POSITION, -1L);
+    }
+
+    @Override
+    public void tick() {
+        super.tick();
+        if (serverMidiPlayer != null && tickCount % 10 == 0) {
+            entityData.set(POSITION, serverMidiPlayer.getPosition());
+        }
+    }
+
+    @Override
+    public void onRemovedFromWorld() {
+        if (serverMidiPlayer != null) {
+            serverMidiPlayer.stopPlay();
+        }
+        super.onRemovedFromWorld();
     }
 
     @Override

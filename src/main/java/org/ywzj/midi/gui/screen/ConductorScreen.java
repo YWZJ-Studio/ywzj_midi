@@ -54,14 +54,18 @@ public class ConductorScreen extends ConcertScreen {
 
     @Override
     protected void bind() {
-        if (player == null) player = new ConductorMidiPlayer(this);
+        if (player == null) {
+            player = new ConductorMidiPlayer(this);
+        }
         Player self = minecraft.player;
         players = new ArrayList<>(self.level().getEntitiesOfClass(LivingEntity.class, self.getBoundingBox().inflate(32),
                 entity -> entity != self && (entity instanceof Player || entity instanceof FakePlayerEntity || entity instanceof TamableAnimal)));
         players.add(self);
         instruments = AllInstruments.getInstruments().stream().filter(i -> !"aa775".equals(i.getName())).toList();
         List<Path> mids = MidiFiles.getMids();
-        if (!mids.contains(selectedMidi)) selectedMidi = null;
+        if (!mids.contains(selectedMidi)) {
+            selectedMidi = null;
+        }
         choices(el("midi"), mids, ConcertScreen::filename, selectedMidi, ui("select_mid"), path -> {
             selectedMidi = path;
             updateTransport();
@@ -71,7 +75,9 @@ public class ConductorScreen extends ConcertScreen {
         search.setAttribute("placeholder", ui("search_players"));
         search.addEventListener("input", event -> filterReceivers());
         choices(el("instrument"), instruments, i -> i.getData().getName().getString(), null, "—", instrument -> {
-            if (!parts.isEmpty()) current().instrument = instrument;
+            if (!parts.isEmpty()) {
+                current().instrument = instrument;
+            }
         });
         click("conduct", () -> {
             needConductor = !needConductor;
@@ -90,7 +96,9 @@ public class ConductorScreen extends ConcertScreen {
     }
 
     private void openMidi() {
-        if (selectedMidi == null || player.isPlaybackActive()) return;
+        if (selectedMidi == null || player.isPlaybackActive()) {
+            return;
+        }
         parts.clear();
         openedMidi = null;
         selectedPart = 0;
@@ -111,7 +119,9 @@ public class ConductorScreen extends ConcertScreen {
                                 .map(LivingEntity::getUUID).forEach(part.players::add);
                     }
                 }
-                if (part.players.isEmpty()) part.players.add(minecraft.player.getUUID());
+                if (part.players.isEmpty()) {
+                    part.players.add(minecraft.player.getUUID());
+                }
                 parts.add(part);
             }
         }
@@ -142,11 +152,15 @@ public class ConductorScreen extends ConcertScreen {
         show("tracks", !parts.isEmpty());
         show("empty-tracks", parts.isEmpty());
         show("editor", !parts.isEmpty());
-        if (!parts.isEmpty()) renderPart();
+        if (!parts.isEmpty()) {
+            renderPart();
+        }
     }
 
     private void selectPart(int index) {
-        if (selectedPart == index) return;
+        if (selectedPart == index) {
+            return;
+        }
         selectedPart = index;
         renderPart();
     }
@@ -194,7 +208,9 @@ public class ConductorScreen extends ConcertScreen {
             boolean major = mark % 16 == 0;
             String top = volumePosition(value);
             append(fader, "i", major ? "graduation major" : "graduation", "").setAttribute("style", top);
-            if (major) append(fader, "span", "scale-label", Integer.toString(value)).setAttribute("style", top);
+            if (major) {
+                append(fader, "span", "scale-label", Integer.toString(value)).setAttribute("style", top);
+            }
         }
         Element cap = append(fader, "div", "fader-cap", "");
         IntConsumer setVolume = value -> {
@@ -209,7 +225,9 @@ public class ConductorScreen extends ConcertScreen {
         // 使用文档坐标计算推子位置，拖出通道后仍由按下时的推子接收移动事件。
         Consumer<MouseEvent> drag = mouse -> {
             var bounds = fader.getBoundingClientRect();
-            if (bounds.height > 0) setVolume.accept((int) Math.round(127 * (1 - (mouse.clientY - bounds.y) / bounds.height)));
+            if (bounds.height > 0) {
+                setVolume.accept((int) Math.round(127 * (1 - (mouse.clientY - bounds.y) / bounds.height)));
+            }
         };
         fader.addEventListener("mousedown", event -> {
             if (event instanceof MouseEvent mouse && mouse.button == 0) {
@@ -218,10 +236,14 @@ public class ConductorScreen extends ConcertScreen {
             }
         });
         fader.addEventListener("mousemove", event -> {
-            if (event instanceof MouseEvent mouse && getLinkedDocument().getPressedElement() == fader) drag.accept(mouse);
+            if (event instanceof MouseEvent mouse && getLinkedDocument().getPressedElement() == fader) {
+                drag.accept(mouse);
+            }
         });
         fader.addEventListener("keydown", event -> {
-            if (!(event instanceof KeyEvent key)) return;
+            if (!(event instanceof KeyEvent key)) {
+                return;
+            }
             int value = switch (key.key) {
                 case "ArrowUp", "ArrowRight" -> part.volume + 1;
                 case "ArrowDown", "ArrowLeft" -> part.volume - 1;
@@ -257,7 +279,9 @@ public class ConductorScreen extends ConcertScreen {
             button.getClassList().toggle("selected", part.players.contains(id));
             button.setAttribute("aria-pressed", Boolean.toString(part.players.contains(id)));
             button.addEventListener("click", event -> {
-                if (!part.players.remove(id)) part.players.add(id);
+                if (!part.players.remove(id)) {
+                    part.players.add(id);
+                }
                 button.getClassList().toggle("selected", part.players.contains(id));
                 button.setAttribute("aria-pressed", Boolean.toString(part.players.contains(id)));
             });
@@ -321,13 +345,17 @@ public class ConductorScreen extends ConcertScreen {
 
     public void refreshPlayback() {
         Minecraft.getInstance().execute(() -> {
-            if (getLinkedDocument() != null) updateTransport();
+            if (getLinkedDocument() != null) {
+                updateTransport();
+            }
         });
     }
 
     @Override
     public void tick() {
-        if (getLinkedDocument() != null) syncProgress(player);
+        if (getLinkedDocument() != null) {
+            syncProgress(player);
+        }
     }
 
 }

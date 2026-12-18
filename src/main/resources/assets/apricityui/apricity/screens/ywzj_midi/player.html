@@ -33,9 +33,16 @@
                 <input id="name" type="text" maxlength="256">
                 <button id="network"><translation>ui.ywzj_midi.play_net_music</translation></button>
                 <p id="status" class="hint"></p>
-                <p id="now-playing" class="readout"></p>
             </div>
         </section>
     </main>
+    <section class="timeline">
+        <div class="meter-label">
+            <label for="progress"><translation>ui.ywzj_midi.progress</translation></label>
+            <span id="now-playing"></span>
+            <span id="progress-value" class="readout"></span>
+        </div>
+        <div class="horizontal-fader"><input id="progress" type="range" min="0" max="10000" step="1"></div>
+    </section>
 </body>
 </html>

@@ -64,6 +64,7 @@ public class CSyncMusic extends MusicMessage {
         byte[] bytes = new byte[size];
         buf.readBytes(bytes);
         data.bytes = bytes;
+        data.seek = buf.isReadable() && buf.readBoolean();
         return data;
     }
 
@@ -83,6 +84,9 @@ public class CSyncMusic extends MusicMessage {
         buf.writeBoolean(isDeviceCarried);
         buf.writeInt(bytes.length);
         buf.writeBytes(bytes);
+        if (seek) {
+            buf.writeBoolean(true);
+        }
     }
 
     public MusicMessage getServerMessage() {

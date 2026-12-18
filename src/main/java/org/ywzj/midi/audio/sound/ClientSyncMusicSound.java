@@ -21,7 +21,7 @@ import java.util.concurrent.CompletableFuture;
 public class ClientSyncMusicSound extends MusicSound {
 
     public final ClientPlayerInstance playerInstance;
-    public AudioStream stream;
+    public ClientSyncMp3Stream stream;
     public final URL url;
     public final String musicName;
     public final UUID soundUuid;
@@ -38,7 +38,6 @@ public class ClientSyncMusicSound extends MusicSound {
             this.stream = new ClientSyncMp3Stream(this);
         } catch (Exception exception) {
             exception.printStackTrace();
-            playerInstance.callbackSyncPlayEnd();
             super.stop();
         }
         Minecraft.getInstance().gui.setNowPlaying(ComponentUtils.literal(musicName));
@@ -46,7 +45,9 @@ public class ClientSyncMusicSound extends MusicSound {
 
     public void stopThis() {
         super.stop();
-        Channel.CHANNEL.sendToServer(new CSyncMusic(soundUuid));
+        if (Minecraft.getInstance().getConnection() != null) {
+            Channel.CHANNEL.sendToServer(new CSyncMusic(soundUuid));
+        }
     }
 
     @Override

@@ -4,10 +4,13 @@
 
   "block.ywzj_midi.instrument_rack_block": "木质乐器展示架",
   "block.ywzj_midi.music_stand_block": "谱架",
-  "block.ywzj_midi.orchestra_chair_block": "乐团椅",
-  "block.ywzj_midi.piano_bench_block": "琴凳",
   "block.ywzj_midi.speaker_block": "扬声器",
 
+  "entity.ywzj_midi.orchestra_chair": "乐团椅",
+  "entity.ywzj_midi.piano_bench": "琴凳",
+
+  "item.ywzj_midi.orchestra_chair": "乐团椅",
+  "item.ywzj_midi.piano_bench": "琴凳",
   "item.ywzj_midi.baton_item": "指挥棒",
   "item.ywzj_midi.music_player_item": "随身播放器",
 
@@ -68,6 +71,8 @@
   "ui.ywzj_midi.select_mid": "选择 MIDI 乐谱",
   "ui.ywzj_midi.select_players": "选择玩家",
   "ui.ywzj_midi.server_conductor": "服务端指挥",
+  "ui.ywzj_midi.server_idle": "未在演奏",
+  "ui.ywzj_midi.server_ready": "准备中",
   "ui.ywzj_midi.server_loop": "循环",
   "ui.ywzj_midi.server_play": "播放",
   "ui.ywzj_midi.server_stop": "停止",

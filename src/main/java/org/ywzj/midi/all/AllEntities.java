@@ -21,10 +21,15 @@ public class AllEntities {
                     .clientTrackingRange(4)
                     .build("fake_player"));
 
-    public static final RegistryObject<EntityType<SeatEntity>> SEAT = registerEntities("seat", EntityType.Builder.<SeatEntity>of((type, world) ->
-            new SeatEntity(world), MobCategory.MISC)
-            .sized(0.0F, 0.0F)
-            .setCustomClientFactory((spawnEntity, world) -> new SeatEntity(world)));
+    public static final RegistryObject<EntityType<SeatEntity>> PIANO_BENCH = registerEntities("piano_bench",
+            EntityType.Builder.<SeatEntity>of(SeatEntity::new, MobCategory.MISC)
+                    .sized(15F / 16, 9.5F / 16)
+                    .clientTrackingRange(10));
+
+    public static final RegistryObject<EntityType<SeatEntity>> ORCHESTRA_CHAIR = registerEntities("orchestra_chair",
+            EntityType.Builder.<SeatEntity>of(SeatEntity::new, MobCategory.MISC)
+                    .sized(10F / 16, 1.0F)
+                    .clientTrackingRange(10));
 
     public static final RegistryObject<EntityType<InstrumentEntity>> GENERIC_INSTRUMENT = registerEntities(
             "generic_instrument",

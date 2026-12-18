@@ -11,10 +11,10 @@ import org.ywzj.midi.util.ParticleUtils;
 
 public class MusicSound extends SimpleSoundInstance implements TickableSoundInstance {
 
-    private boolean isPlaying;
-    private boolean isKilled;
+    private volatile boolean isPlaying;
+    private volatile boolean isKilled;
     private Long tickCount;
-    private Vec3 playPos;
+    private volatile Vec3 playPos;
 
     public MusicSound(SoundEvent event, float volume, float pitch, RandomSource source, Vec3 pos) {
         super(event, SoundSource.RECORDS, volume, pitch, source, pos.x, pos.y, pos.z);
@@ -33,8 +33,8 @@ public class MusicSound extends SimpleSoundInstance implements TickableSoundInst
     }
 
     public void kill() {
-        stop();
         isKilled = true;
+        stop();
     }
 
     public Vec3 getPlayPos() {

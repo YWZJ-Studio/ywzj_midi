@@ -1,104 +1,94 @@
 package org.ywzj.midi.entity;
 
-import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.network.protocol.Packet;
-import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.util.Mth;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.vehicle.DismountHelper;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
-import net.minecraftforge.network.NetworkHooks;
-import org.joml.Vector3d;
 import org.ywzj.midi.all.AllEntities;
+import org.ywzj.midi.all.AllItems;
+import org.ywzj.midi.structure.OBB;
 
 import java.util.List;
 
-public class SeatEntity extends Entity
-{
+public class SeatEntity extends PlaceableEntity {
 
-    private BlockPos seatPos;
+    private static final List<OBB> BENCH = List.of(
+            box(-7.5, 0, -4.75, 7.5, 9.5, 4.75));
+    private static final List<OBB> CHAIR = List.of(
+            box(-5, 0, -5.75, 5, 9, 5.75),
+            box(-4.5, 9, -7.25, 4.5, 16, -3.25));
 
-    public SeatEntity(Level level) {
-        super(AllEntities.SEAT.get(), level);
-        this.noPhysics = true;
+    private static OBB box(double x1, double y1, double z1, double x2, double y2, double z2) {
+        return OBB.fromAABB(new AABB(x1 / 16, y1 / 16, z1 / 16, x2 / 16, y2 / 16, z2 / 16));
     }
 
-    private SeatEntity(Level level, BlockPos seatPos, Vector3d setPos, Direction direction) {
-        this(level);
-        this.seatPos = seatPos;
-        this.setPos(setPos.x, setPos.y, setPos.z);
-        this.setRot(direction.getOpposite().toYRot(), 0F);
+    public SeatEntity(EntityType<? extends SeatEntity> type, Level level) {
+        super(type, level);
+        obbs = isBench() ? BENCH : CHAIR;
+        updateOBBs();
     }
 
-    @Override
-    public void tick() {
-        super.tick();
-        if (!this.level().isClientSide) {
-            try {
-                if(this.getPassengers().isEmpty() || this.level().isEmptyBlock(seatPos))
-                {
-                    this.remove(RemovalReason.DISCARDED);
-                    this.level().updateNeighbourForOutputSignal(blockPosition(), this.level().getBlockState(blockPosition()).getBlock());
-                }
-            } catch (Exception exceptione) {
-                this.remove(RemovalReason.DISCARDED);
-            }
-        }
+    public boolean isBench() {
+        return getType() == AllEntities.PIANO_BENCH.get();
     }
 
     @Override
     protected void defineSynchedData() {}
 
     @Override
-    protected void readAdditionalSaveData(CompoundTag compound) {}
+    protected void readAdditionalSaveData(CompoundTag tag) {}
 
     @Override
-    protected void addAdditionalSaveData(CompoundTag compound) {}
+    protected void addAdditionalSaveData(CompoundTag tag) {}
+
+    @Override
+    public InteractionResult interact(Player player, InteractionHand hand) {
+        if (player.isShiftKeyDown()) {
+            if (hand == InteractionHand.OFF_HAND) {
+                dropAsItem();
+            }
+        } else if (!level().isClientSide && !isVehicle() && !player.isPassenger()) {
+            player.startRiding(this);
+        }
+        return InteractionResult.sidedSuccess(level().isClientSide);
+    }
+
+    @Override
+    public ItemStack getPickResult() {
+        return new ItemStack(isBench() ? AllItems.PIANO_BENCH.get() : AllItems.ORCHESTRA_CHAIR.get());
+    }
+
+    @Override
+    public void dropAsItem() {
+        if (!level().isClientSide && !isRemoved()) {
+            ejectPassengers();
+            spawnAtLocation(getPickResult());
+            discard();
+        }
+    }
 
     @Override
     public double getPassengersRidingOffset() {
-        return 0.0;
-    }
-
-    @Override
-    protected boolean canRide(Entity entity) {
-        return true;
-    }
-
-    @Override
-    public Packet<ClientGamePacketListener> getAddEntityPacket() {
-        return NetworkHooks.getEntitySpawningPacket(this);
-    }
-
-    public static InteractionResult create(Level level, BlockPos seatPos, Vector3d setPos, Player player, Direction direction) {
-        if(!level.isClientSide()) {
-            List<SeatEntity> seats = level.getEntitiesOfClass(SeatEntity.class, new AABB(seatPos.getX(), seatPos.getY(), seatPos.getZ(), seatPos.getX() + 1.0, seatPos.getY() + 1.0, seatPos.getZ() + 1.0));
-            if(seats.isEmpty())
-            {
-                SeatEntity seat = new SeatEntity(level, seatPos, setPos, direction);
-                level.addFreshEntity(seat);
-                player.startRiding(seat, false);
-            }
-        }
-        return InteractionResult.SUCCESS;
+        return 0.3;
     }
 
     @Override
     public Vec3 getDismountLocationForPassenger(LivingEntity entity) {
         Direction original = this.getDirection();
         Direction[] offsets = {original, original.getClockWise(), original.getCounterClockWise(), original.getOpposite()};
-        for(Direction dir : offsets)
-        {
+        for (Direction dir : offsets) {
             Vec3 safeVec = DismountHelper.findSafeDismountLocation(entity.getType(), this.level(), this.blockPosition().relative(dir), false);
-            if(safeVec != null)
-            {
+            if (safeVec != null) {
                 return safeVec.add(0, 0.25, 0);
             }
         }
@@ -130,18 +120,4 @@ public class SeatEntity extends Entity
         passenger.setYRot(passenger.getYRot() + clampedYaw - wrappedYaw);
         passenger.setYHeadRot(passenger.getYRot());
     }
-
-    @Override
-    public boolean save(CompoundTag nbt) {
-        nbt.putInt("x", seatPos.getX());
-        nbt.putInt("y", seatPos.getY());
-        nbt.putInt("z", seatPos.getZ());
-        return super.save(nbt);
-    }
-    @Override
-    public void load(CompoundTag nbt) {
-        super.load(nbt);
-        seatPos = new BlockPos(nbt.getInt("x"), nbt.getInt("y"), nbt.getInt("z"));
-    }
-
 }

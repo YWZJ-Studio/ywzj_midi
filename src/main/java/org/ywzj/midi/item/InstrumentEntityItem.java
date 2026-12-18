@@ -39,10 +39,14 @@ public class InstrumentEntityItem extends Item {
         Level level = context.getLevel();
         Player player = context.getPlayer();
         ItemStack stack = context.getItemInHand();
-        if (player == null) return InteractionResult.FAIL;
+        if (player == null) {
+            return InteractionResult.FAIL;
+        }
 
         Instrument instrument = InstrumentItem.resolveInstrument(stack);
-        if (instrument == null) return InteractionResult.FAIL;
+        if (instrument == null) {
+            return InteractionResult.FAIL;
+        }
 
         BlockPos clickedPos = context.getClickedPos();
         Direction face = context.getClickedFace();

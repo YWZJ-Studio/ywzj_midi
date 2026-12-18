@@ -58,6 +58,7 @@ public class CPlayMusic extends MusicMessage {
         data.portable = buf.readBoolean();
         data.deviceUuid = buf.readUUID();
         data.isDeviceCarried = buf.readBoolean();
+        data.seek = buf.isReadable() && buf.readBoolean();
         return data;
     }
 
@@ -77,6 +78,9 @@ public class CPlayMusic extends MusicMessage {
         buf.writeBoolean(portable);
         buf.writeUUID(deviceUuid);
         buf.writeBoolean(isDeviceCarried);
+        if (seek) {
+            buf.writeBoolean(true);
+        }
     }
 
     public MusicMessage getServerMessage() {

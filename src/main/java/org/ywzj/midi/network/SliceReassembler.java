@@ -68,7 +68,9 @@ public class SliceReassembler {
         }
 
         synchronized boolean addPart(int idx, byte[] part) {
-            if (idx < 0 || idx >= total) return false;
+            if (idx < 0 || idx >= total) {
+                return false;
+            }
             if (parts[idx] == null) {
                 parts[idx] = part;
                 received++;

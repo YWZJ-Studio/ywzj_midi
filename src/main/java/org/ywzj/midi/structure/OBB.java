@@ -68,6 +68,45 @@ public record OBB(Vector3f center, Vector3f extents, Quaternionf rotation) {
         };
     }
 
+    public double distanceToSqr(Vec3 point) {
+        Vector3f[] axes = getAxes();
+        double distanceSqr = 0;
+        for (int i = 0; i < 3; i++) {
+            Vector3f axis = axes[i];
+            double projection = (point.x - center.x) * axis.x + (point.y - center.y) * axis.y + (point.z - center.z) * axis.z;
+            double outside = Math.max(0, Math.abs(projection) - extents.get(i));
+            distanceSqr += outside * outside;
+        }
+        return distanceSqr;
+    }
+
+    /** 线段首次进入 OBB 的比例，起点在盒内时为 0，未命中时为正无穷。 */
+    public double clipFraction(Vec3 start, Vec3 delta) {
+        double enter = 0.0;
+        double exit = 1.0;
+        Vector3f[] axes = getAxes();
+        for (int i = 0; i < 3; i++) {
+            Vector3f axis = axes[i];
+            double origin = (start.x - center.x) * axis.x + (start.y - center.y) * axis.y + (start.z - center.z) * axis.z;
+            double direction = delta.x * axis.x + delta.y * axis.y + delta.z * axis.z;
+            double extent = extents.get(i);
+            if (Math.abs(direction) < 1.0E-7) {
+                if (Math.abs(origin) > extent) {
+                    return Double.POSITIVE_INFINITY;
+                }
+                continue;
+            }
+            double t1 = (-extent - origin) / direction;
+            double t2 = (extent - origin) / direction;
+            enter = Math.max(enter, Math.min(t1, t2));
+            exit = Math.min(exit, Math.max(t1, t2));
+            if (enter > exit) {
+                return Double.POSITIVE_INFINITY;
+            }
+        }
+        return enter;
+    }
+
     public Vector3f[] getVertices() {
         Vector3f[] result = new Vector3f[8];
         for (int i = 0; i < 8; i++) {

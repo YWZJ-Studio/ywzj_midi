@@ -2,43 +2,34 @@ package org.ywzj.midi.entity;
 
 import com.github.mcmodderanchor.simplebedrockmodel.v1.common.model.BedrockModel;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.network.protocol.Packet;
-import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
-import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.EntitySelector;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
-import net.minecraft.world.phys.Vec3;
-import net.minecraftforge.network.NetworkHooks;
-import org.joml.Quaternionf;
 import org.ywzj.midi.YwzjMidi;
 import org.ywzj.midi.all.AllEntities;
 import org.ywzj.midi.all.AllInstruments;
 import org.ywzj.midi.all.AllItems;
-import org.ywzj.midi.api.entity.OBBEntity;
 import org.ywzj.midi.custom.CommonAssetsManager;
 import org.ywzj.midi.gui.ScreenManager;
 import org.ywzj.midi.instrument.receiver.MidiReceiver;
 import org.ywzj.midi.item.InstrumentEntityItem;
 import org.ywzj.midi.item.InstrumentItem;
+import org.ywzj.midi.item.SeatItem;
 import org.ywzj.midi.structure.OBB;
 
 import java.util.Collections;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
-public class InstrumentEntity extends Entity implements OBBEntity {
+public class InstrumentEntity extends PlaceableEntity {
 
     public static final String TAG_INSTRUMENT_ID = "instrument_id";
     public static final String TAG_DISPLAY_ID = "instrument_display_id";
@@ -48,14 +39,9 @@ public class InstrumentEntity extends Entity implements OBBEntity {
     private static final EntityDataAccessor<Boolean> SWITCHABLE_ON = SynchedEntityData.defineId(InstrumentEntity.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<String> INSTRUMENT_NAME = SynchedEntityData.defineId(InstrumentEntity.class, EntityDataSerializers.STRING);
     private static final EntityDataAccessor<String> INSTRUMENT_ID = SynchedEntityData.defineId(InstrumentEntity.class, EntityDataSerializers.STRING);
-    private static final double PUSH_STRENGTH = 0.01D;
-    private static final double HORIZONTAL_FRICTION = 0.5D;
     private MidiReceiver receiver;
     private Set<Integer> activeNotes = Collections.emptySet();
     private BedrockModel structureModel;
-    private List<OBB> obbs = List.of();
-    private final Set<Integer> supportedEntities = new HashSet<>();
-    private Vec3 movementThisTick = Vec3.ZERO;
 
     public InstrumentEntity(EntityType<? extends InstrumentEntity> type, Level level) {
         super(type, level);
@@ -96,7 +82,9 @@ public class InstrumentEntity extends Entity implements OBBEntity {
 
     public ResourceLocation getInstrumentId() {
         String raw = this.entityData.get(INSTRUMENT_ID);
-        if (!raw.isEmpty()) return ResourceLocation.tryParse(raw);
+        if (!raw.isEmpty()) {
+            return ResourceLocation.tryParse(raw);
+        }
         String name = getInstrumentName();
         return name.isEmpty() ? null : new ResourceLocation(YwzjMidi.MOD_ID, name);
     }
@@ -115,6 +103,12 @@ public class InstrumentEntity extends Entity implements OBBEntity {
 
     @Override
     public InteractionResult interact(Player player, InteractionHand hand) {
+        ItemStack stack = player.getItemInHand(hand);
+        if (stack.getItem() instanceof SeatItem seat) {
+            updateOBBs();
+            AABB localBounds = obbs.isEmpty() ? getDimensions(getPose()).makeBoundingBox(0, 0, 0) : OBB.toAABB(obbs);
+            return seat.placeAtInstrument(player, stack, position(), localBounds, getYRot());
+        }
         if (player.isShiftKeyDown()) {
             if (!this.level().isClientSide) {
                 if (hand == InteractionHand.OFF_HAND) {
@@ -132,8 +126,9 @@ public class InstrumentEntity extends Entity implements OBBEntity {
         return InteractionResult.sidedSuccess(this.level().isClientSide);
     }
 
+    @Override
     public void dropAsItem() {
-        if (this.level().isClientSide) {
+        if (this.level().isClientSide || isRemoved()) {
             return;
         }
         ResourceLocation instrumentId = getInstrumentId();
@@ -190,30 +185,6 @@ public class InstrumentEntity extends Entity implements OBBEntity {
     }
 
     @Override
-    public Packet<ClientGamePacketListener> getAddEntityPacket() {
-        return NetworkHooks.getEntitySpawningPacket(this);
-    }
-
-    @Override
-    public void tick() {
-        super.tick();
-        supportedEntities.clear();
-        updateOBBs();
-        if (!this.isNoGravity()) {
-            this.setDeltaMovement(this.getDeltaMovement().add(0.0D, -0.04D, 0.0D));
-        }
-        Vec3 previousPosition = this.position();
-        this.move(MoverType.SELF, this.getDeltaMovement());
-        movementThisTick = this.position().subtract(previousPosition);
-        updateOBBs();
-        Vec3 movement = this.getDeltaMovement();
-        this.setDeltaMovement(movement.x * HORIZONTAL_FRICTION, movement.y * 0.98D, movement.z * HORIZONTAL_FRICTION);
-        for (Entity entity : this.level().getEntities(this, this.getBoundingBox().inflate(0.001), EntitySelector.NO_SPECTATORS)) {
-            support(entity);
-        }
-    }
-
-    @Override
     public void updateOBBs() {
         ResourceLocation instrumentId = getInstrumentId();
         BedrockModel model = null;
@@ -229,98 +200,8 @@ public class InstrumentEntity extends Entity implements OBBEntity {
             structureModel = model;
             obbs = model == null ? List.of() : OBB.fromModel(model);
         }
-        this.setBoundingBox(this.makeBoundingBox());
+        super.updateOBBs();
     }
-
-    @Override
-    public List<OBB> getOBBs() {
-        if (obbs == null || obbs.isEmpty()) {
-            return List.of(OBB.fromAABB(super.makeBoundingBox()));
-        }
-        // 与 InstrumentEntityRenderer 的 -yaw 保持一致。
-        Quaternionf rotation = new Quaternionf().rotationY((float) Math.toRadians(-this.getYRot()));
-        return obbs.stream().map(obb -> obb.transform(this.position(), rotation)).toList();
-    }
-
-    @Override
-    protected AABB makeBoundingBox() {
-        // Entity 构造期间局部结构尚未初始化。
-        return obbs == null || obbs.isEmpty() ? super.makeBoundingBox() : OBB.toAABB(getOBBs());
-    }
-
-    @Override
-    public boolean isPickable() {
-        return true;
-    }
-
-    @Override
-    public boolean shouldBeSaved() {
-        return true;
-    }
-
-    @Override
-    public boolean isPushable() {
-        return true;
-    }
-
-    @Override
-    public void push(Entity entity) {
-        support(entity);
-    }
-
-    public void support(Entity entity) {
-        if (this.isRemoved() || entity.isRemoved() || this.noPhysics || entity.noPhysics || entity.isSpectator()
-                || entity instanceof InstrumentEntity || entity.isPassenger() || this.isPassengerOfSameVehicle(entity)) {
-            return;
-        }
-        if (this.level().isClientSide && !(entity instanceof Player player && player.isLocalPlayer())) {
-            return;
-        }
-        if (supportedEntities.contains(entity.getId())) {
-            return;
-        }
-        boolean pushed = false;
-        boolean carried = false;
-        List<OBB> obbs = getOBBs();
-        for (OBB obb : obbs) {
-            Vec3 mtv = new Vec3(obb.calculateMTV(entity.getBoundingBox()));
-            if (mtv.lengthSqr() < 1.0E-12) {
-                continue;
-            }
-            supportedEntities.add(entity.getId());
-            if (mtv.y < 0) {
-                mtv = new Vec3(obb.calculateHorizontalMTV(entity.getBoundingBox()));
-            }
-            if (!pushed && mtv.horizontalDistanceSqr() > 1.0E-12 && !this.level().isClientSide
-                    && entity instanceof Player player && player.isShiftKeyDown()) {
-                Vec3 push = new Vec3(mtv.x, 0, mtv.z).normalize().scale(-PUSH_STRENGTH);
-                this.setDeltaMovement(this.getDeltaMovement().add(push));
-                this.hasImpulse = true;
-                pushed = true;
-            }
-            if (mtv.y > 0) {
-                entity.setOnGround(true);
-                entity.fallDistance = 0;
-                Vec3 velocity = entity.getDeltaMovement();
-                entity.setDeltaMovement(velocity.x, Math.max(0, velocity.y), velocity.z);
-                if (!carried) {
-                    mtv = mtv.add(movementThisTick.x, 0, movementThisTick.z);
-                    carried = true;
-                }
-            } else if (mtv.horizontalDistanceSqr() > 1.0E-12) {
-                Vec3 normal = new Vec3(mtv.x, 0, mtv.z).normalize();
-                Vec3 velocity = entity.getDeltaMovement();
-                double inwardSpeed = velocity.dot(normal);
-                if (inwardSpeed < 0) {
-                    entity.setDeltaMovement(velocity.subtract(normal.scale(inwardSpeed)));
-                }
-            }
-            entity.setPos(entity.position().add(mtv));
-        }
-    }
-
-    @Override
-    public void push(double x, double y, double z) {}
 
     public void setReceiver(MidiReceiver receiver) {
         this.receiver = receiver;

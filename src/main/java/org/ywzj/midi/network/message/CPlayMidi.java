@@ -6,10 +6,18 @@ import java.nio.charset.StandardCharsets;
 
 public class CPlayMidi {
 
+    public static final short PLAY = 0;
+    public static final short STOP = 1;
+    public static final short LOOP = 2;
+    public static final short SEEK = 3;
+
     public String midFileNames;
     public String configs;
     public int conductorId;
     public short opCode;
+    public int trackId;
+    public int position;
+    public long seekId;
 
     public CPlayMidi() {}
 
@@ -18,6 +26,14 @@ public class CPlayMidi {
         this.configs = configs;
         this.conductorId = conductorId;
         this.opCode = opCode;
+    }
+
+    public static CPlayMidi seek(int conductorId, int trackId, int position) {
+        CPlayMidi data = new CPlayMidi("", "", conductorId, SEEK);
+        data.trackId = trackId;
+        data.position = position;
+        data.seekId = System.nanoTime();
+        return data;
     }
 
     public static CPlayMidi decode(FriendlyByteBuf buf) {
@@ -30,6 +46,13 @@ public class CPlayMidi {
         data.configs = new String(bytes, StandardCharsets.UTF_8);
         data.conductorId = buf.readInt();
         data.opCode = buf.readShort();
+        if (data.opCode == SEEK) {
+            data.trackId = buf.readInt();
+            data.position = buf.readVarInt();
+            if (buf.isReadable(Long.BYTES)) {
+                data.seekId = buf.readLong();
+            }
+        }
         return data;
     }
 
@@ -42,6 +65,11 @@ public class CPlayMidi {
         buf.writeBytes(bytes);
         buf.writeInt(conductorId);
         buf.writeShort(opCode);
+        if (opCode == SEEK) {
+            buf.writeInt(trackId);
+            buf.writeVarInt(position);
+            buf.writeLong(seekId);
+        }
     }
 
 }

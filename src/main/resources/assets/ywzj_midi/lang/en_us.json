@@ -4,10 +4,13 @@
 
   "block.ywzj_midi.instrument_rack_block": "Wooden Instrument Rack",
   "block.ywzj_midi.music_stand_block": "Music Stand",
-  "block.ywzj_midi.orchestra_chair_block": "Orchestra Chair",
-  "block.ywzj_midi.piano_bench_block": "Piano Bench",
   "block.ywzj_midi.speaker_block": "Speaker",
 
+  "entity.ywzj_midi.orchestra_chair": "Orchestra Chair",
+  "entity.ywzj_midi.piano_bench": "Piano Bench",
+
+  "item.ywzj_midi.orchestra_chair": "Orchestra Chair",
+  "item.ywzj_midi.piano_bench": "Piano Bench",
   "item.ywzj_midi.baton_item": "Baton",
   "item.ywzj_midi.music_player_item": "Music Player",
 
@@ -68,6 +71,8 @@
   "ui.ywzj_midi.select_mid": "Select MIDI score",
   "ui.ywzj_midi.select_players": "Player",
   "ui.ywzj_midi.server_conductor": "Server conductor",
+  "ui.ywzj_midi.server_idle": "Not playing",
+  "ui.ywzj_midi.server_ready": "Preparing",
   "ui.ywzj_midi.server_loop": "Loop",
   "ui.ywzj_midi.server_play": "Play",
   "ui.ywzj_midi.server_stop": "Stop",

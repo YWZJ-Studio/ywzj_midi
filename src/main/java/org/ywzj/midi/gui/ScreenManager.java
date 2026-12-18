@@ -150,6 +150,7 @@ public class ScreenManager {
     public static void openFakePlayerConductorScreen(FakePlayerEntity fakePlayerEntity) {
         ServerMidiScreen serverMidiScreen = fakePlayerConductorScreens.computeIfAbsent(
                 fakePlayerEntity.getUUID(), k -> new ServerMidiScreen(ComponentUtils.translatable("ui.ywzj_midi.server_conductor"), fakePlayerEntity));
+        serverMidiScreen.setConductor(fakePlayerEntity);
         Minecraft.getInstance().tell(() -> Minecraft.getInstance().setScreen(serverMidiScreen));
     }
 

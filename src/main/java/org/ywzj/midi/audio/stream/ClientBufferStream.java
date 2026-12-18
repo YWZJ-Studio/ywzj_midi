@@ -5,29 +5,25 @@ import org.lwjgl.BufferUtils;
 import org.ywzj.midi.audio.sound.ClientBufferMusicSound;
 
 import javax.sound.sampled.AudioFormat;
-import java.io.ByteArrayOutputStream;
 import java.nio.ByteBuffer;
-import java.util.Arrays;
+import java.util.Queue;
+import java.util.concurrent.ConcurrentLinkedQueue;
 
 public class ClientBufferStream implements AudioStream {
 
     private final ClientBufferMusicSound soundInstance;
     private final AudioFormat audioFormat;
-    private int offset;
-    private int count;
-    private final ByteArrayOutputStream receiveBuffer;
+    private final Queue<byte[]> packets = new ConcurrentLinkedQueue<>();
+    private int missedPackets;
 
     public ClientBufferStream(ClientBufferMusicSound soundInstance, float sampleRate, float frameRate) {
         audioFormat = new AudioFormat(AudioFormat.Encoding.PCM_SIGNED, sampleRate, 16,
                 1, 2, frameRate, false);
         this.soundInstance = soundInstance;
-        this.offset = 0;
-        this.count = 0;
-        this.receiveBuffer = new ByteArrayOutputStream();
     }
 
     public void writeBytes(byte[] bytes) {
-        receiveBuffer.writeBytes(bytes);
+        packets.add(bytes);
     }
 
     @Override
@@ -37,20 +33,16 @@ public class ClientBufferStream implements AudioStream {
 
     @Override
     public ByteBuffer read(int size) {
-        ByteBuffer byteBuffer = BufferUtils.createByteBuffer(size);
-        byte[] bytes = new byte[size];
-        if (receiveBuffer.size() >= offset + size) {
-            bytes = Arrays.copyOfRange(receiveBuffer.toByteArray(), offset, offset + size);
-            offset += size;
-        } else {
-            count += 1;
-            if (count == 10) {
+        // 每个缓冲区只放一包音频，减少跳转后的播放延迟。
+        byte[] packet = packets.poll();
+        if (packet == null) {
+            if (++missedPackets >= 100) {
                 soundInstance.stop();
             }
+            return BufferUtils.createByteBuffer(size / 10);
         }
-        byteBuffer.put(bytes);
-        byteBuffer.flip();
-        return byteBuffer;
+        missedPackets = 0;
+        return BufferUtils.createByteBuffer(packet.length).put(packet).flip();
     }
 
     @Override

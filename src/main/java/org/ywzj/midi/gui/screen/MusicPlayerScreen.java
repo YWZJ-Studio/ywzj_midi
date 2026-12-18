@@ -5,6 +5,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.phys.Vec3;
 import org.ywzj.midi.audio.ClientPlayerInstance;
+import org.ywzj.midi.audio.stream.Mp3Stream;
 import org.ywzj.midi.storage.MidiFiles;
 
 import java.nio.file.Path;
@@ -18,6 +19,8 @@ public class MusicPlayerScreen extends ConcertScreen {
     private Path selected;
     private boolean busy;
     private boolean playing;
+    private Mp3Stream currentStream;
+    private int trackId;
 
     public MusicPlayerScreen(Vec3 pos, Component title, ClientPlayerInstance player) {
         super("player", title);
@@ -29,8 +32,12 @@ public class MusicPlayerScreen extends ConcertScreen {
     @Override
     protected void bind() {
         files = MidiFiles.getMusics();
-        if (!files.contains(selected)) selected = null;
-        if (!busy) playing = player.isPlaying();
+        if (!files.contains(selected)) {
+            selected = null;
+        }
+        if (!busy) {
+            playing = player.isPlaying();
+        }
         el("library-count").setTextContent(Integer.toString(files.size()));
         for (int i = 0; i < files.size(); i++) {
             Path path = files.get(i);
@@ -47,19 +54,55 @@ public class MusicPlayerScreen extends ConcertScreen {
         click("local", () -> play(Source.LOCAL));
         click("round", () -> play(Source.PLAYLIST));
         click("network", () -> play(Source.NETWORK));
+        bindProgress();
         select(selected);
+        updateProgress();
+    }
+
+    @Override
+    public void removed() {
+        currentStream = null;
+        super.removed();
+    }
+
+    @Override
+    public void tick() {
+        if (getLinkedDocument() != null) {
+            updateProgress();
+        }
+    }
+
+    private void updateProgress() {
+        Mp3Stream stream = busy ? null : player.getPlaybackStream();
+        if (stream != currentStream) {
+            currentStream = stream;
+            trackId++;
+            if (stream != null) {
+                playing = true;
+            }
+            refresh();
+        }
+        if (stream == null) {
+            syncProgress(0, -1, 0, value -> {});
+        } else {
+            syncProgress(trackId, stream.getPositionMillis(), stream.getDurationMillis(), stream::requestSeek);
+        }
     }
 
     private void select(Path path) {
         selected = path;
-        if (getLinkedDocument() == null) return;
+        if (getLinkedDocument() == null) {
+            return;
+        }
         List<Element> rows = el("library").getChildren();
         for (int i = 0; i < rows.size(); i++) rows.get(i).getClassList().toggle("selected", files.get(i).equals(path));
         refresh();
     }
 
     private void refresh() {
-        if (getLinkedDocument() == null) return;
+        if (getLinkedDocument() == null) {
+            return;
+        }
         el("local").setTextContent(ui(playing ? "server_stop" : "play_local_music"));
         el("round").setTextContent(ui(playing ? "server_stop" : "play_round"));
         el("network").setTextContent(ui(playing ? "server_stop" : "play_net_music"));
@@ -68,11 +111,15 @@ public class MusicPlayerScreen extends ConcertScreen {
         el("network").setDisabled(busy);
         String name = player.musicName == null ? "" : player.musicName;
         String host = player.playerName == null ? "" : player.playerName;
-        el("now-playing").setTextContent(playing ? host + ui("is_now_playing") + name : "");
+        String title = playing ? (host.isBlank() ? name : host + ui("is_now_playing") + name) : "";
+        el("now-playing").setTextContent(title);
+        el("now-playing").setAttribute("title", title);
     }
 
     private void play(Source source) {
-        if (busy) return;
+        if (busy) {
+            return;
+        }
         Path path = selected;
         List<Path> playlist = List.copyOf(files);
         String url = el("url").getValue();
@@ -96,7 +143,9 @@ public class MusicPlayerScreen extends ConcertScreen {
                             yield player.isPlaying();
                         }
                     };
-                    if (!started) error = source == Source.NETWORK ? "wrong_url" : "play_failed";
+                    if (!started) {
+                        error = source == Source.NETWORK ? "wrong_url" : "play_failed";
+                    }
                 }
             } finally {
                 boolean result = started;
@@ -105,7 +154,9 @@ public class MusicPlayerScreen extends ConcertScreen {
                     busy = false;
                     playing = result;
                     refresh();
-                    if (getLinkedDocument() != null && !message.isEmpty()) el("status").setTextContent(ui(message));
+                    if (getLinkedDocument() != null && !message.isEmpty()) {
+                        el("status").setTextContent(ui(message));
+                    }
                 });
             }
         }, "Concert music playback").start();
@@ -113,7 +164,7 @@ public class MusicPlayerScreen extends ConcertScreen {
 
     public void callbackPlayEnd() {
         Minecraft.getInstance().execute(() -> {
-            playing = false;
+            playing = player.isPlaying();
             refresh();
         });
     }

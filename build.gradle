@@ -146,6 +146,9 @@ dependencies {
             prefer '0.3.7.4'
         }
     }
+    additionalRuntimeClasspath 'com.googlecode.soundlibs:mp3spi:1.9.5.4'
+    additionalRuntimeClasspath 'com.googlecode.soundlibs:jlayer:1.0.1.4'
+    additionalRuntimeClasspath 'com.googlecode.soundlibs:tritonus-share:0.3.7.4'
     // JS支持
     jarJar(implementation('ywzj:rhino:1.8.1-SNAPSHOT')) {
         version {

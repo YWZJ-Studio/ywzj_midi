@@ -1,8 +1,0 @@
-{
-  "variants": {
-    "facing=north": { "model": "ywzj_midi:block/orchestra_chair_block" },
-    "facing=east": { "model": "ywzj_midi:block/orchestra_chair_block", "y": 90 },
-    "facing=south": { "model": "ywzj_midi:block/orchestra_chair_block", "y": 180 },
-    "facing=west": { "model": "ywzj_midi:block/orchestra_chair_block", "y": 270 }
-  }
-}

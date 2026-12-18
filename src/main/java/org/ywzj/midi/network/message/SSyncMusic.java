@@ -11,6 +11,7 @@ public class SSyncMusic extends CSyncMusic {
         this.sampleRate = cSyncMusic.sampleRate;
         this.frameRate = cSyncMusic.frameRate;
         this.on = cSyncMusic.on;
+        this.seek = cSyncMusic.seek;
         this.musicName = cSyncMusic.musicName;
         this.soundUuid = cSyncMusic.soundUuid;
         this.portable = cSyncMusic.portable;

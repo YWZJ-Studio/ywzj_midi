@@ -23,8 +23,6 @@ public class AllBlocks {
 
     public static final RegistryObject<Block> MUSIC_STAND_BLOCK = registerBlock("music_stand_block", () -> new MusicStandBlock(BlockBehaviour.Properties.of().strength(1f)), true);
     public static final RegistryObject<Block> INSTRUMENT_RACK_BLOCK = registerBlock("instrument_rack_block", () -> new InstrumentRackBlock(BlockBehaviour.Properties.of().strength(1.5f).sound(SoundType.WOOD).noOcclusion()), true);
-    public static final RegistryObject<Block> PIANO_BENCH_BLOCK = registerBlock("piano_bench_block", () -> new PianoBenchBlock(BlockBehaviour.Properties.of().strength(1f)), true);
-    public static final RegistryObject<Block> ORCHESTRA_CHAIR_BLOCK = registerBlock("orchestra_chair_block", () -> new OrchestraChairBlock(BlockBehaviour.Properties.of().strength(1f).noOcclusion()), true);
     public static final RegistryObject<Block> SPEAKER_BLOCK = registerBlock("speaker_block", () -> new SpeakerBlock(BlockBehaviour.Properties.of().strength(1f)), true);
     public static final RegistryObject<Block> BASS_DRUM_BLOCK = registerBlock("bass_drum", () -> new BassDrumBlock(BlockBehaviour.Properties.of().strength(1f)), false);
     public static final RegistryObject<Block> TIMPANI_BLOCK = registerBlock("timpani", () -> new TimpaniBlock(BlockBehaviour.Properties.of().strength(1f)), false);

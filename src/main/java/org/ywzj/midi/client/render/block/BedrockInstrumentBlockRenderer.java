@@ -18,10 +18,14 @@ public class BedrockInstrumentBlockRenderer<T extends BlockEntity> implements Bl
     public void render(T instrument, float partialTick, PoseStack pose, MultiBufferSource buffers,
                        int light, int overlay) {
         var state = instrument.getBlockState();
-        if (!(state.getBlock() instanceof BedrockInstrumentBlock)) return;
+        if (!(state.getBlock() instanceof BedrockInstrumentBlock)) {
+            return;
+        }
         var id = BuiltInRegistries.BLOCK.getKey(state.getBlock());
         var display = ClientAssetsManager.INSTANCE.getInstrumentDisplay(id).orElse(null);
-        if (display == null || display.getModel() == null || display.getTexture() == null) return;
+        if (display == null || display.getModel() == null || display.getTexture() == null) {
+            return;
+        }
 
         var texture = display.getTexture();
         pose.pushPose();

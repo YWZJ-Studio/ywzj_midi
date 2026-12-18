@@ -8,7 +8,9 @@
     "EntityMixin"
   ],
   "client": [
-    "HumanoidModelMixin"
+    "ChannelMixin",
+    "HumanoidModelMixin",
+    "ProjectileUtilMixin"
   ],
   "injectors": {
     "defaultRequire": 1

@@ -8,21 +8,16 @@ import org.ywzj.midi.pose.action.ConductorPose;
 public class ConductorMidiPlayer extends WaterfallPlayer {
 
     private final ConductorScreen conductorScreen;
-    protected final ConductorPose conductorPose = new ConductorPose(Minecraft.getInstance().player);
 
     public ConductorMidiPlayer(ConductorScreen conductorScreen) {
         super(conductorScreen::refreshPlayback);
         this.conductorScreen = conductorScreen;
+        conductorPose = new ConductorPose(Minecraft.getInstance().player);
     }
 
     @Override
-    public void handleStep() {
-        super.handleStep();
-        if (conductorScreen.needConductor) {
-            updateConductorPose(conductorPose);
-        } else {
-            conductorPose.pause();
-        }
+    protected boolean isConducting() {
+        return conductorScreen.needConductor;
     }
 
     @Override

@@ -21,7 +21,7 @@ import java.util.concurrent.CompletableFuture;
 public class ClientNetMusicSound extends MusicSound {
 
     public final ClientPlayerInstance playerInstance;
-    public AudioStream stream;
+    public ClientMp3Stream stream;
     public final URL url;
     public final String musicName;
     public final int readOffset;
@@ -35,7 +35,7 @@ public class ClientNetMusicSound extends MusicSound {
         this.url = url;
         this.musicName = musicName;
         this.readOffset = readOffset;
-        this.isHost= isHost;
+        this.isHost = isHost;
         this.soundUuid = playerInstance.soundUuid;
         this.deviceUuid = playerInstance.deviceUuid;
         try {
@@ -49,8 +49,10 @@ public class ClientNetMusicSound extends MusicSound {
 
     @Override
     public void stop() {
+        if (isHost && !isStopped() && Minecraft.getInstance().getConnection() != null) {
+            Channel.CHANNEL.sendToServer(new CPlayMusic(soundUuid));
+        }
         super.stop();
-        Channel.CHANNEL.sendToServer(new CPlayMusic(soundUuid));
     }
 
     @Override

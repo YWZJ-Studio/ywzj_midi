@@ -30,7 +30,7 @@ public class SyncMusicHandler {
 
     private static void processServerMessage(ServerPlayer sender, SSyncMusic message) {
         if (message.on) {
-            MusicPlayer.playOtherClientStream(message.soundUuid, new Vec3(message.x, message.y, message.z), message.sampleRate, message.frameRate, message.musicName, message.bytes);
+            MusicPlayer.playOtherClientStream(message.soundUuid, new Vec3(message.x, message.y, message.z), message.sampleRate, message.frameRate, message.musicName, message.bytes, message.seek);
         } else {
             MusicPlayer.stopStream(message.soundUuid);
         }

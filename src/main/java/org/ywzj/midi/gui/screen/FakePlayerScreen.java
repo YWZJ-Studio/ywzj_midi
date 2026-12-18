@@ -24,14 +24,17 @@ public class FakePlayerScreen extends ConcertScreen {
     @Override
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
         super.render(graphics, mouseX, mouseY, partialTick);
-        if (getLinkedDocument() == null) return;
+        if (getLinkedDocument() == null) {
+            return;
+        }
         var rect = el("portrait").getBoundingClientRect();
         double scale = getLinkedDocument().getViewport().renderScale();
         int x = (int) ((rect.x + rect.width * 0.5) * scale);
         int y = (int) ((rect.y + rect.height * 0.87) * scale);
         int size = (int) (Math.min(rect.width * 0.36, rect.height * 0.36) * scale);
-        if (size > 0) InventoryScreen.renderEntityInInventoryFollowsMouse(graphics, x, y, size,
-                x - mouseX, y - size * 1.6f - mouseY, musician);
+        if (size > 0) {
+            InventoryScreen.renderEntityInInventoryFollowsMouse(graphics, x, y, size, x - mouseX, y - size * 1.6f - mouseY, musician);
+        }
     }
 
     @Override

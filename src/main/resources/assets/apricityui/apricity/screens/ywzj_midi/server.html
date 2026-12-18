@@ -19,6 +19,14 @@
             <div class="table-head"><span class="track-index">#</span><span><translation>ui.ywzj_midi.midi_file</translation></span><span><translation>ui.ywzj_midi.config_file</translation></span></div>
             <div id="playlist"></div>
         </section>
+        <section class="timeline">
+            <div class="meter-label">
+                <label for="progress"><translation>ui.ywzj_midi.progress</translation></label>
+                <span id="current-piece"></span>
+                <span id="progress-value" class="readout"></span>
+            </div>
+            <div class="horizontal-fader"><input id="progress" type="range" min="0" max="10000" step="1"></div>
+        </section>
         <div class="transport">
             <button id="play" class="primary"><translation>ui.ywzj_midi.server_play</translation></button>
             <button id="stop"><translation>ui.ywzj_midi.server_stop</translation></button>

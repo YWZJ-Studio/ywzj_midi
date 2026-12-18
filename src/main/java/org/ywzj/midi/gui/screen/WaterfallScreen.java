@@ -56,24 +56,38 @@ public class WaterfallScreen extends ConcertScreen {
     @Override
     protected void bind() {
         el("close").setTextContent(Component.translatable("gui.back").getString());
+        bindProgress(waterfallPlayer);
+    }
+
+    @Override
+    public void tick() {
+        if (getLinkedDocument() != null) {
+            syncProgress(waterfallPlayer);
+        }
     }
 
     @Override
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
         super.render(graphics, mouseX, mouseY, partialTick);
-        if (getLinkedDocument() == null) return;
+        if (getLinkedDocument() == null) {
+            return;
+        }
         var rect = el("roll").getBoundingClientRect();
         double scale = getLinkedDocument().getViewport().renderScale();
         int top = (int) Math.ceil(rect.y * scale);
 
         int screenHeight = this.height - top;
-        if (screenHeight <= 0) return;
+        if (screenHeight <= 0) {
+            return;
+        }
         int screenWidth = this.width;
         float keyHeight = (float) screenHeight / KEY_COUNT;
         int waterfallLeft = KEYBOARD_WIDTH + KEY_LINE_WIDTH;
         int waterfallWidth = screenWidth - waterfallLeft;
 
-        if (waterfallWidth <= 0) return;
+        if (waterfallWidth <= 0) {
+            return;
+        }
 
         graphics.enableScissor(0, top, screenWidth, this.height);
         graphics.pose().pushPose();
@@ -81,15 +95,6 @@ public class WaterfallScreen extends ConcertScreen {
         graphics.fill(0, 0, screenWidth, screenHeight, 0xFF282727);
         float pxPerTick = waterfallWidth / (float) LOOKAHEAD_TICKS;
         long currentTick = waterfallPlayer.getCurrentTick();
-
-        // 按实际经过时间推算 tick，使动画平滑。
-        if (waterfallPlayer.isPlaying()) {
-            double msPerTick = waterfallPlayer.getCurrentMsPerTick();
-            if (msPerTick > 0) {
-                long elapsed = System.currentTimeMillis() - waterfallPlayer.getLastStepTime();
-                currentTick += (long) (elapsed / msPerTick);
-            }
-        }
 
         // 横线标出八度边界，竖线随 MIDI 时间向触发线移动。
         for (int row = 0; row < KEY_COUNT; row += 12) {

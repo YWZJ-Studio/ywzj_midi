@@ -35,8 +35,10 @@ public class YwzjMidi {
         IEventBus eventBus = FMLJavaModLoadingContext.get().getModEventBus();
 
         AllInstrumentDataTypes.init();
-        AllHoldPose.preRegister();
-        AllNotesHandler.preRegister();
+        if (side.isClient()) {
+            AllHoldPose.preRegister();
+            AllNotesHandler.preRegister();
+        }
         AllConfigs.register(ModLoadingContext.get());
         AllBlockEntities.register(eventBus);
         AllEntities.register(eventBus);
@@ -54,7 +56,8 @@ public class YwzjMidi {
     }
 
     private void onClientSetup(FMLClientSetupEvent event) {
-        event.enqueueWork(() -> EntityRenderers.register(AllEntities.SEAT.get(), SeatRenderer::new));
+        event.enqueueWork(() -> EntityRenderers.register(AllEntities.PIANO_BENCH.get(), SeatRenderer::new));
+        event.enqueueWork(() -> EntityRenderers.register(AllEntities.ORCHESTRA_CHAIR.get(), SeatRenderer::new));
         event.enqueueWork(() -> EntityRenderers.register(AllEntities.FAKE_PLAYER.get(), FakePlayerRenderer::new));
         event.enqueueWork(() -> EntityRenderers.register(AllEntities.GENERIC_INSTRUMENT.get(), InstrumentEntityRenderer::new));
     }

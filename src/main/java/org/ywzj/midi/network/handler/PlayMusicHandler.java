@@ -36,7 +36,7 @@ public class PlayMusicHandler {
                 playerInstance.soundUuid = message.soundUuid;
                 playerInstance.deviceUuid = message.soundUuid;
                 playerInstance.portable = message.portable;
-                MusicPlayer.playClientNetStream(playerInstance, new Vec3(message.x, message.y, message.z), message.url, message.musicName, message.offset, false);
+                MusicPlayer.playClientNetStream(playerInstance, new Vec3(message.x, message.y, message.z), message.url, message.musicName, message.offset, false, message.seek);
             } catch (Exception exception) {
                 exception.printStackTrace();
             }

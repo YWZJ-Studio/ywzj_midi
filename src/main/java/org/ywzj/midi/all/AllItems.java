@@ -17,6 +17,8 @@ public class AllItems {
     public static final ConcurrentHashMap<String, DeferredRegister<Item>> ITEMS = new ConcurrentHashMap<>();
     public static final LinkedHashMap<String, RegistryObject<? extends Item>> ITEMS_LOOKUP = new LinkedHashMap<>();
 
+    public static final RegistryObject<SeatItem> PIANO_BENCH = registerItem("piano_bench", () -> new SeatItem(AllEntities.PIANO_BENCH), true);
+    public static final RegistryObject<SeatItem> ORCHESTRA_CHAIR = registerItem("orchestra_chair", () -> new SeatItem(AllEntities.ORCHESTRA_CHAIR), true);
     public static final RegistryObject<MusicPlayerItem> MUSIC_PLAYER = registerItem("music_player_item", () -> new MusicPlayerItem(new Item.Properties().stacksTo(1)), true);
     public static final RegistryObject<BatonItem> BATON = registerItem("baton_item", () -> new BatonItem(new Item.Properties().stacksTo(1)), true);
     public static final RegistryObject<InstrumentItem> INSTRUMENT_ITEM = registerItem("instrument_item", () -> new InstrumentItem(new Item.Properties().stacksTo(1)), false);

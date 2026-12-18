@@ -26,7 +26,9 @@ public class TromboneSlideHandler extends NotesHandler {
     @Override
     public void handle(UUID playerUuid, List<Integer> notes) {
         var level = Minecraft.getInstance().level;
-        if (level == null || notes.isEmpty()) return;
+        if (level == null || notes.isEmpty()) {
+            return;
+        }
         var player = level.getPlayerByUUID(playerUuid);
         if (player != null) {
             updateHeldSlide(player, notes.get(0));

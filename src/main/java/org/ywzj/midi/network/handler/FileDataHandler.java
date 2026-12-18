@@ -10,7 +10,10 @@ public class FileDataHandler {
 
     public static void onServerMessageReceived(CFileData message, Supplier<NetworkEvent.Context> ctxSupplier) {
         NetworkEvent.Context ctx = ctxSupplier.get();
-        FileTransfer.receive(ctx.getSender(), message);
+        ctx.setPacketHandled(true);
+        if (ctx.getSender() != null) {
+            FileTransfer.receive(ctx.getSender(), message);
+        }
     }
 
 }

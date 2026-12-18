@@ -10,6 +10,7 @@ import org.ywzj.midi.gui.waterfall.WaterfallPlayer;
 
 import java.nio.file.Path;
 import java.util.List;
+import java.util.Locale;
 import java.util.function.Consumer;
 import java.util.function.Function;
 import java.util.function.IntConsumer;
@@ -18,6 +19,11 @@ abstract class ConcertScreen extends ApricityScreen {
 
     private final Component caption;
     private Document boundDocument;
+    private int progressTrack;
+    private int draggingTrack;
+    private int pendingSeek;
+    private long progressDuration;
+    private long progressTime;
 
     protected ConcertScreen(String template, Component caption) {
         super("screens/ywzj_midi/" + template + ".html");
@@ -133,24 +139,76 @@ abstract class ConcertScreen extends ApricityScreen {
     }
 
     protected void bindProgress(WaterfallPlayer player) {
-        Element readout = el("progress-value");
-        int progress = player.getProgress();
-        readout.setTextContent(progress + "%");
-        range(el("progress"), progress, value -> {
-            player.seek(value);
-            readout.setTextContent(value + "%");
+        bindProgress();
+        syncProgress(player);
+    }
+
+    protected void bindProgress() {
+        Element input = el("progress");
+        progressTime = -1;
+        progressDuration = -1;
+        draggingTrack = 0;
+        pendingSeek = -1;
+        input.addEventListener("mousedown", event -> draggingTrack = progressTrack);
+        range(input, 0, value -> {
+            if (!input.isDisabled()) {
+                pendingSeek = value;
+                showPosition(progressDuration * value / 10000, value);
+            }
         });
     }
 
     protected void syncProgress(WaterfallPlayer player) {
+        syncProgress(1, player.getPosition(), player.getDurationMillis(), player::requestSeek);
+    }
+
+    protected void syncProgress(int track, long elapsed, long duration, IntConsumer seek) {
         Element input = el("progress");
-        // 拖动期间由输入事件更新读数，松手后推帽继续跟随播放位置。
-        if (getLinkedDocument().getPressedElement() == input) return;
-        int progress = player.getProgress();
-        if (progress == (int) input.getValueAsNumber()) return;
-        input.setValue(Integer.toString(progress));
-        input.parentElement.querySelector(".fader-cap").setAttribute("style", rangePosition(progress, 0, 100));
-        el("progress-value").setTextContent(progress + "%");
+        boolean dragging = getLinkedDocument().getPressedElement() == input;
+        boolean enabled = duration > 0 && elapsed >= 0;
+        boolean changed = progressTrack != track || progressDuration != duration || (progressTime < 0) != (elapsed < 0);
+        if (changed) {
+            input.setDisabled(!enabled);
+            input.parentElement.getClassList().toggle("fixed", !enabled);
+            progressTrack = track;
+            progressDuration = duration;
+        }
+        // 拖动中换曲时丢弃旧手势，松手后只向原曲提交一次跳转。
+        if (!enabled || (draggingTrack != 0 && draggingTrack != track)) {
+            pendingSeek = -1;
+            changed = true;
+        }
+        if (!dragging) {
+            draggingTrack = 0;
+            if (pendingSeek >= 0) {
+                seek.accept(pendingSeek);
+                pendingSeek = -1;
+                return;
+            }
+        }
+        if (pendingSeek >= 0 || (!changed && progressTime == elapsed)) {
+            return;
+        }
+        progressTime = elapsed;
+        int value = enabled ? (int) (elapsed * 10000 / duration) : 0;
+        if (value != (int) input.getValueAsNumber()) {
+            input.setValue(Integer.toString(value));
+            input.parentElement.querySelector(".fader-cap").setAttribute("style", rangePosition(value, 0, 10000));
+        }
+        showPosition(Math.max(0, elapsed), value);
+    }
+
+    private void showPosition(long millis, int value) {
+        String text = time(millis) + " / " + time(progressDuration) + "    " + value / 100 + "%";
+        Element readout = el("progress-value");
+        if (!text.equals(readout.getTextContent())) {
+            readout.setTextContent(text);
+        }
+    }
+
+    private static String time(long millis) {
+        long seconds = millis / 1000;
+        return String.format(Locale.ROOT, "%02d:%02d", seconds / 60, seconds % 60);
     }
 
     protected void show(String id, boolean visible) {
@@ -165,7 +223,9 @@ abstract class ConcertScreen extends ApricityScreen {
 
     @Override
     public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
-        if (super.keyPressed(keyCode, scanCode, modifiers)) return true;
+        if (super.keyPressed(keyCode, scanCode, modifiers)) {
+            return true;
+        }
         if (!editingField() && minecraft.options.keyInventory.isActiveAndMatches(InputConstants.getKey(keyCode, scanCode))) {
             onClose();
             return true;
